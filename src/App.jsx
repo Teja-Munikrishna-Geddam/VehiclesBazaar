@@ -107,7 +107,7 @@ function App() {
       <nav className="navbar">
 
         <div className="logo">
-          Drive<span>Deals</span>
+          Vehicles<span> Bazaar</span>
         </div>
 
         <div className="nav-links">
