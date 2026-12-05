@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import BrandLogo from "./components/BrandLogo";
+import ChangePassword from "./components/ChangePassword";
 import "./App.css";
 import "./Admin.css";
 
@@ -536,6 +537,7 @@ function App() {
               <input id="admin-password" type="password" autoComplete="current-password" placeholder="Enter password" value={password} onChange={e => setPassword(e.target.value)} required />
               {loginError && <p className="login-error" role="alert">{loginError}</p>}
               <button className="login-submit" type="submit" disabled={loginLoading}>{loginLoading ? "Logging in..." : "Login"}</button>
+              <ChangePassword />
             </form>
           </div>
         </div>
