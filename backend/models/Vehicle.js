@@ -17,6 +17,7 @@ const vehicleSchema = new mongoose.Schema({
   fuel: String,
   location: String,
   dealer: String,
+  dealerWhatsApp: { type: String, trim: true, default: "" },
   registrationNo: String,
   fitness: String,
   permit: String,

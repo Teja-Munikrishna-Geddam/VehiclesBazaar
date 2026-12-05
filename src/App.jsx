@@ -50,7 +50,7 @@ const sampleVehicles = [
 const emptyVehicle = {
   type: "Cars", name: "", model: "", year: new Date().getFullYear(), price: "",
   kilometers: "", owner: "", colour: "", transmission: "", fuel: "", location: "",
-  dealer: "", registrationNo: "", fitness: "", permit: "", tax: "", published: false
+  dealer: "", dealerWhatsApp: "", registrationNo: "", fitness: "", permit: "", tax: "", published: false
 };
 
 const fieldList = [
@@ -65,6 +65,7 @@ const fieldList = [
   ["fuel", "Fuel type", "text"],
   ["location", "Location", "text"],
   ["dealer", "Dealer name", "text"],
+  ["dealerWhatsApp", "Dealer WhatsApp Number", "tel"],
   ["registrationNo", "Registration number", "text"],
   ["fitness", "Fitness validity", "text"],
   ["permit", "Permit validity", "text"],
@@ -401,13 +402,28 @@ function App() {
   ];
 
   const messageDealer = vehicle => {
-    const message = encodeURIComponent(`Hello, I am interested in ${vehicle.name}. Please share more details.`);
-    const dealerWhatsAppNumber = "";
-    if (!dealerWhatsAppNumber) {
-      alert(`Dealer contact details are not available yet.\nDealer: ${vehicle.dealer || "Not specified"}`);
+    // Accept a 10-digit Indian mobile number or an international number
+    // that already includes its country code. WhatsApp expects digits only.
+    let dealerWhatsAppNumber = String(vehicle.dealerWhatsApp || "").replace(/\D/g, "");
+
+    if (dealerWhatsAppNumber.length === 10) {
+      dealerWhatsAppNumber = `91${dealerWhatsAppNumber}`;
+    }
+
+    if (dealerWhatsAppNumber.length < 11 || dealerWhatsAppNumber.length > 15) {
+      alert("Dealer WhatsApp number is missing or invalid. Please contact the administrator.");
       return;
     }
-    window.open(`https://wa.me/${dealerWhatsAppNumber}?text=${message}`, "_blank");
+
+    const vehicleName = vehicle.name || "vehicle";
+    const model = vehicle.model ? ` ${vehicle.model}` : "";
+    const modelYear = vehicle.year ? String(vehicle.year) : "Not specified";
+    const message = encodeURIComponent(
+      `Hello ${vehicle.dealer || "Dealer"}, I am interested in the ${vehicleName}${model} (Model Year: ${modelYear}). Please share more details and your best price. Thank you.`
+    );
+
+    const whatsappURL = `https://wa.me/${dealerWhatsAppNumber}?text=${message}`;
+    window.open(whatsappURL, "_blank", "noopener,noreferrer");
   };
 
   if (checkingSession) return <div className="app-loading">Checking admin session...</div>;

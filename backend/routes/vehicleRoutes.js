@@ -76,7 +76,7 @@ async function uploadVehiclePdf(file) {
 
 const editableFields = [
   "type", "name", "model", "year", "price", "kilometers", "owner",
-  "colour", "transmission", "fuel", "location", "dealer",
+  "colour", "transmission", "fuel", "location", "dealer", "dealerWhatsApp",
   "registrationNo", "fitness", "permit", "tax"
 ];
 
