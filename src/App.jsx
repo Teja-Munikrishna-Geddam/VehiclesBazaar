@@ -528,7 +528,7 @@ function App() {
             <div style={{ marginBottom: "10px" }}>
               <BrandLogo showText={false} size={52} />
             </div>
-            <h2>Admin Login</h2><p>Sign in to manage VehiclesBazaar.</p>
+            <h2>Admin Login</h2><p>Sign in to manage Eshwari Motors.</p>
             <form onSubmit={handleAdminLogin}>
               <label htmlFor="admin-mobile">Mobile Number</label>
               <input id="admin-mobile" type="tel" inputMode="numeric" autoComplete="username" placeholder="Enter mobile number" value={mobile} onChange={e => setMobile(e.target.value)} required />
@@ -541,8 +541,8 @@ function App() {
         </div>
       )}
 
-      <section className="about section" id="about"><div className="section-heading"><span>ABOUT US</span><h2>Making Vehicle Buying Simple</h2><p><b>Vehicles Bazaar</b> helps customers discover affordable vehicles from dealers in one convenient place. Compare options, explore prices and connect directly with dealers.</p></div></section>
-      <footer className="footer"><h2>Vehicles<span> Bazaar</span></h2><p>Find your perfect ride without breaking your budget.</p>
+      <section className="about section" id="about"><div className="section-heading"><span>ABOUT US</span><h2>Making Vehicle Buying Simple</h2><p><b>Eshwari Motors</b> helps customers discover affordable vehicles from dealers in one convenient place. Compare options, explore prices and connect directly with dealers.</p></div></section>
+      <footer className="footer"><h2>Eshwari<span> Motors</span></h2><p>Find your perfect ride without breaking your budget.</p>
         <div className="footer-links"><a href="#home">Home</a><a href="#vehicles">Vehicles</a><a href="#categories">Categories</a><a href="#about">About Us</a></div>
         <p className="copyright">© 2026 Teja Munikrishna Geddam. All Rights Reserved.</p>
       </footer>
