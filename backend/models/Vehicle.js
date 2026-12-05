@@ -1,7 +1,11 @@
 const mongoose = require("mongoose");
 
 const vehicleSchema = new mongoose.Schema({
-  type: { type: String, enum: ["Cars", "Bikes", "Scooters"], required: true },
+  type: {
+    type: String,
+    enum: ["Cars", "Bikes", "Scooters"],
+    required: true
+  },
   name: { type: String, required: true, trim: true },
   model: String,
   year: Number,
@@ -18,8 +22,12 @@ const vehicleSchema = new mongoose.Schema({
   permit: String,
   tax: String,
   images: { type: [String], default: [] },
+
+  // PDF fields are returned only by admin API endpoints.
   pdfUrl: { type: String, default: "" },
   pdfPublicId: { type: String, default: "" },
+  pdfFileName: { type: String, default: "" },
+
   published: { type: Boolean, default: false }
 }, { timestamps: true });
 

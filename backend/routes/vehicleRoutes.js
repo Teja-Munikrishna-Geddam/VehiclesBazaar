@@ -2,6 +2,8 @@ const express = require("express");
 const multer = require("multer");
 const cloudinary = require("cloudinary").v2;
 const { Readable } = require("stream");
+const { pipeline } = require("stream/promises");
+const path = require("path");
 const Vehicle = require("../models/Vehicle");
 const auth = require("../middleware/auth");
 
@@ -15,10 +17,7 @@ cloudinary.config({
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: {
-    fileSize: 15 * 1024 * 1024,
-    files: 11
-  },
+  limits: { fileSize: 15 * 1024 * 1024, files: 11 },
   fileFilter: (req, file, callback) => {
     if (file.fieldname === "images" && !file.mimetype.startsWith("image/")) {
       return callback(new Error("Only image files are allowed in the images field."));
@@ -40,6 +39,41 @@ function uploadBufferToCloudinary(file, options) {
   });
 }
 
+function makeSafePdfFileName(originalName) {
+  const originalBase = path.basename(originalName || "vehicle-document.pdf");
+  const withoutExtension = path.basename(originalBase, path.extname(originalBase));
+  const safeBase = withoutExtension
+    .normalize("NFKD")
+    .replace(/[^a-zA-Z0-9_-]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .slice(0, 70) || "vehicle-document";
+  return `${safeBase}.pdf`;
+}
+
+function makeCloudinaryPdfPublicId(fileName) {
+  // Raw Cloudinary assets need the .pdf extension in their public ID.
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${fileName}`;
+}
+
+async function uploadVehiclePdf(file) {
+  const fileName = makeSafePdfFileName(file.originalname);
+  const publicId = makeCloudinaryPdfPublicId(fileName);
+  const result = await uploadBufferToCloudinary(file, {
+    folder: "vehiclesbazaar/pdfs",
+    resource_type: "raw",
+    public_id: publicId,
+    use_filename: false,
+    unique_filename: false,
+    overwrite: false
+  });
+
+  return {
+    pdfUrl: result.secure_url,
+    pdfPublicId: result.public_id,
+    pdfFileName: fileName
+  };
+}
+
 const editableFields = [
   "type", "name", "model", "year", "price", "kilometers", "owner",
   "colour", "transmission", "fuel", "location", "dealer",
@@ -51,29 +85,69 @@ function getVehicleUpdates(body) {
   editableFields.forEach(field => {
     if (body[field] !== undefined) updates[field] = body[field];
   });
-  if (updates.year !== undefined) updates.year = updates.year === "" ? undefined : Number(updates.year);
-  if (updates.price !== undefined) updates.price = updates.price === "" ? undefined : Number(updates.price);
-  if (body.published !== undefined) updates.published = body.published === true || body.published === "true";
+  if (updates.year !== undefined) {
+    updates.year = updates.year === "" ? undefined : Number(updates.year);
+  }
+  if (updates.price !== undefined) {
+    updates.price = updates.price === "" ? undefined : Number(updates.price);
+  }
+  if (body.published !== undefined) {
+    updates.published = body.published === true || body.published === "true";
+  }
   return updates;
 }
 
-// PUBLIC: only published listings are returned.
+// PUBLIC: only published vehicles are returned. PDF URLs and IDs are excluded.
 router.get("/", async (req, res) => {
   try {
-    const vehicles = await Vehicle.find({ published: true }).sort({ createdAt: -1 });
+    const vehicles = await Vehicle.find({ published: true })
+      .select("-pdfUrl -pdfPublicId -pdfFileName")
+      .sort({ createdAt: -1 });
     res.json(vehicles);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 });
 
-// ADMIN: return all listings.
+// ADMIN: all vehicle listings and their private document metadata.
 router.get("/admin", auth, async (req, res) => {
   try {
     const vehicles = await Vehicle.find().sort({ createdAt: -1 });
     res.json(vehicles);
   } catch (error) {
     res.status(500).json({ message: error.message });
+  }
+});
+
+// ADMIN ONLY: stream a PDF through the authenticated backend.
+// ?download=1 downloads the file; without it the PDF opens in the browser.
+router.get("/:id/pdf", auth, async (req, res) => {
+  try {
+    const vehicle = await Vehicle.findById(req.params.id).select("pdfUrl pdfFileName");
+    if (!vehicle) return res.status(404).json({ message: "Vehicle not found." });
+    if (!vehicle.pdfUrl) return res.status(404).json({ message: "No PDF is attached to this vehicle." });
+
+    const upstream = await fetch(vehicle.pdfUrl);
+    if (!upstream.ok || !upstream.body) {
+      return res.status(502).json({ message: "Could not retrieve the PDF from cloud storage." });
+    }
+
+    const fileName = makeSafePdfFileName(vehicle.pdfFileName || "vehicle-document.pdf");
+    const disposition = req.query.download === "1" ? "attachment" : "inline";
+    const encodedFileName = encodeURIComponent(fileName);
+
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `${disposition}; filename="${fileName}"; filename*=UTF-8''${encodedFileName}`);
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Cache-Control", "private, no-store");
+
+    await pipeline(Readable.fromWeb(upstream.body), res);
+  } catch (error) {
+    if (!res.headersSent) {
+      res.status(500).json({ message: error.message || "Could not open the PDF." });
+    } else {
+      res.destroy(error);
+    }
   }
 });
 
@@ -98,21 +172,12 @@ router.post("/", auth, upload.fields([
       })
     ));
 
-    let pdfResult = null;
-    if (pdfFile) {
-      pdfResult = await uploadBufferToCloudinary(pdfFile, {
-        folder: "vehiclesbazaar/pdfs",
-        resource_type: "raw",
-        use_filename: true,
-        unique_filename: true
-      });
-    }
+    const pdfDetails = pdfFile ? await uploadVehiclePdf(pdfFile) : {};
 
     const vehicle = await Vehicle.create({
       ...updates,
       images: imageResults.map(result => result.secure_url),
-      pdfUrl: pdfResult?.secure_url || "",
-      pdfPublicId: pdfResult?.public_id || ""
+      ...pdfDetails
     });
 
     res.status(201).json({ success: true, message: "Vehicle added successfully.", vehicle });
@@ -121,7 +186,7 @@ router.post("/", auth, upload.fields([
   }
 });
 
-// ADMIN: edit a vehicle. Existing images/PDF are retained unless replacements are uploaded.
+// ADMIN: edit a vehicle. Existing images/PDF are retained unless replaced.
 router.put("/:id", auth, upload.fields([
   { name: "images", maxCount: 10 },
   { name: "vehiclePdf", maxCount: 1 }
@@ -142,14 +207,7 @@ router.put("/:id", auth, upload.fields([
     }
 
     if (pdfFile) {
-      const pdfResult = await uploadBufferToCloudinary(pdfFile, {
-        folder: "vehiclesbazaar/pdfs",
-        resource_type: "raw",
-        use_filename: true,
-        unique_filename: true
-      });
-      updates.pdfUrl = pdfResult.secure_url;
-      updates.pdfPublicId = pdfResult.public_id;
+      Object.assign(updates, await uploadVehiclePdf(pdfFile));
     }
 
     const vehicle = await Vehicle.findByIdAndUpdate(req.params.id, updates, {

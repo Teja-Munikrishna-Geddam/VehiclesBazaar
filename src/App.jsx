@@ -4,6 +4,10 @@ import "./Admin.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
+// PDF routes require the admin session cookie.
+const adminPdfUrl = (vehicleId, download = false) =>
+  `${API_URL}/api/vehicles/${vehicleId}/pdf${download ? "?download=1" : ""}`;
+
 const sampleVehicles = [
   {
     id: 1, name: "Hyundai i20 Sportz", category: "Cars", year: 2022, model: "Sportz",
@@ -157,7 +161,7 @@ function VehicleForm({ initialVehicle, onClose, onSaved }) {
             <label className="admin-upload-field">Vehicle PDF document
               <input type="file" accept="application/pdf,.pdf" onChange={e => setPdfFile(e.target.files?.[0] || null)} />
               <small>{pdfFile ? pdfFile.name : "Optional. PDF only, maximum 15 MB."}</small>
-              {initialVehicle?.pdfUrl && <a href={initialVehicle.pdfUrl} target="_blank" rel="noreferrer">View current PDF</a>}
+              {initialVehicle?.pdfUrl && <a href={adminPdfUrl(initialVehicle._id)} target="_blank" rel="noreferrer">View current PDF</a>}
             </label>
           </div>
 
@@ -282,7 +286,7 @@ function AdminDashboard({ onLogout }) {
                     <td>{formatPrice(vehicle.price)}</td>
                     <td>{vehicle.location || "-"}</td>
                     <td><span className={vehicle.published ? "admin-status published" : "admin-status draft"}>{vehicle.published ? "Published" : "Draft"}</span></td>
-                    <td>{vehicle.pdfUrl ? <div className="admin-pdf-links"><a href={vehicle.pdfUrl} target="_blank" rel="noreferrer">View</a><a href={vehicle.pdfUrl} download>Download</a></div> : "—"}</td>
+                    <td>{vehicle.pdfUrl ? <div className="admin-pdf-links"><a href={adminPdfUrl(vehicle._id)} target="_blank" rel="noreferrer">View</a><a href={adminPdfUrl(vehicle._id, true)}>Download</a></div> : "—"}</td>
                     <td>
                       <div className="admin-row-actions">
                         <button className="admin-small-btn edit" onClick={() => { setEditingVehicle(vehicle); setShowForm(true); }}>Edit</button>
@@ -489,7 +493,6 @@ function App() {
                 <p>Price = {formatPrice(selectedVehicle.price)}</p>
               </div>
               <div className="modal-dealer-info"><h3>Dealer Information</h3><p>Dealer - {selectedVehicle.dealer || "Not specified"}</p><p>Location - {selectedVehicle.location || "Not specified"}</p></div>
-              {selectedVehicle.pdfUrl && <div className="public-pdf-actions"><a href={selectedVehicle.pdfUrl} target="_blank" rel="noreferrer">View Vehicle PDF</a><a href={selectedVehicle.pdfUrl} download>Download PDF</a></div>}
               <button className="message-dealer-btn" onClick={() => messageDealer(selectedVehicle)}>Message Dealer</button>
               <button className="close-details-btn" onClick={() => setSelectedVehicle(null)}>Close Details</button>
             </div>
