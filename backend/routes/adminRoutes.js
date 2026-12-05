@@ -6,20 +6,23 @@ const auth = require("../middleware/auth");
 
 const router = express.Router();
 
-
 // ADMIN LOGIN
-
 router.post("/login", async (req, res) => {
-
   try {
+    const mobile = String(req.body.mobile || "").trim();
+    const password = req.body.password;
 
-    const { mobile, password } = req.body;
+    if (!mobile || !password) {
+      return res.status(400).json({
+        message: "Mobile number and password are required"
+      });
+    }
 
     const admin = await Admin.findOne({ mobile });
 
     if (!admin) {
       return res.status(401).json({
-        message: "Invalid mobile number or password"
+        message: "Admin account not found. Check your mobile number."
       });
     }
 
@@ -30,48 +33,59 @@ router.post("/login", async (req, res) => {
 
     if (!validPassword) {
       return res.status(401).json({
-        message: "Invalid mobile number or password"
+        message: "Incorrect admin password"
       });
     }
 
-    req.session.adminId = admin._id;
+    req.session.adminId = admin._id.toString();
 
-    res.json({
+    return res.json({
       success: true,
       message: "Login successful"
     });
 
   } catch (error) {
+    console.error("Admin Login Error:", error);
 
     res.status(500).json({
-      message: error.message
+      message: "Login failed due to a server error"
     });
-
   }
-
 });
 
 
 // CHECK LOGIN
-
 router.get("/me", auth, (req, res) => {
-
   res.json({
     loggedIn: true
   });
-
 });
 
 
 // CHANGE PASSWORD
-
 router.put("/change-password", auth, async (req, res) => {
-
   try {
-
     const { oldPassword, newPassword } = req.body;
 
+    if (!oldPassword || !newPassword) {
+      return res.status(400).json({
+        message: "Both passwords are required"
+      });
+    }
+
+    if (newPassword.length < 8) {
+      return res.status(400).json({
+        message: "New password must contain at least 8 characters"
+      });
+    }
+
     const admin = await Admin.findById(req.session.adminId);
+
+    if (!admin) {
+      return res.status(404).json({
+        message: "Admin account not found"
+      });
+    }
 
     const validPassword = await bcrypt.compare(
       oldPassword,
@@ -80,13 +94,7 @@ router.put("/change-password", auth, async (req, res) => {
 
     if (!validPassword) {
       return res.status(400).json({
-        message: "Old password is incorrect"
-      });
-    }
-
-    if (!newPassword || newPassword.length < 8) {
-      return res.status(400).json({
-        message: "New password must contain at least 8 characters"
+        message: "Current password is incorrect"
       });
     }
 
@@ -100,21 +108,23 @@ router.put("/change-password", auth, async (req, res) => {
     });
 
   } catch (error) {
+    console.error("Change Password Error:", error);
 
     res.status(500).json({
-      message: error.message
+      message: "Unable to change password"
     });
-
   }
-
 });
 
 
 // ADMIN LOGOUT
-
 router.post("/logout", (req, res) => {
-
-  req.session.destroy(() => {
+  req.session.destroy((error) => {
+    if (error) {
+      return res.status(500).json({
+        message: "Logout failed"
+      });
+    }
 
     res.clearCookie("connect.sid");
 
@@ -122,10 +132,7 @@ router.post("/logout", (req, res) => {
       success: true,
       message: "Logged out successfully"
     });
-
   });
-
 });
-
 
 module.exports = router;
