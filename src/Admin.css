@@ -1,0 +1,58 @@
+/* Keep App.css. These styles are for the admin tools and PDF links. */
+.app-loading { min-height:100vh; display:grid; place-items:center; font-size:18px; font-weight:600; }
+.login-overlay { position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(0,0,0,.72); }
+.login-modal { position:relative; width:min(100%,420px); padding:34px; border-radius:16px; background:#fff; color:#222; box-shadow:0 18px 60px rgba(0,0,0,.28); }
+.login-modal h2 { margin:0 0 8px; } .login-modal>p { margin:0 0 24px; color:#666; }
+.login-close { position:absolute; top:10px; right:16px; border:0; background:transparent; font-size:30px; cursor:pointer; }
+.login-modal form { display:flex; flex-direction:column; gap:11px; } .login-modal label { font-weight:600; }
+.login-modal input { width:100%; box-sizing:border-box; padding:13px 14px; border:1px solid #d5d5d5; border-radius:8px; font:inherit; }
+.login-modal input:focus { outline:2px solid #2563eb; border-color:transparent; }
+.login-submit,.admin-logout-btn,.admin-secondary-btn,.admin-primary-btn { border:0; border-radius:8px; padding:12px 18px; font:inherit; font-weight:700; cursor:pointer; }
+.login-submit,.admin-primary-btn { background:#2563eb; color:#fff; } .login-submit { margin-top:8px; } .login-submit:disabled { opacity:.65; cursor:wait; }
+.login-error,.admin-error { color:#b42318!important; font-size:14px; }
+.admin-page { min-height:100vh; padding:clamp(20px,4vw,56px); background:#f4f6fa; color:#172033; }
+.admin-header { display:flex; align-items:center; justify-content:space-between; gap:24px; max-width:1200px; margin:0 auto 28px; }
+.admin-header h1 { margin:5px 0; font-size:clamp(28px,4vw,40px); } .admin-header p { margin:5px 0; color:#667085; }
+.admin-eyebrow { color:#2563eb!important; font-size:12px; font-weight:800; letter-spacing:1.4px; }
+.admin-header-actions { display:flex; gap:10px; } .admin-secondary-btn { background:#e7ecf5; color:#172033; }
+.admin-logout-btn { background:#b42318; color:#fff; }
+.admin-stats,.admin-panel,.admin-note { max-width:1200px; margin-left:auto; margin-right:auto; }
+.admin-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-bottom:22px; }
+.admin-stats article,.admin-panel { padding:22px; border:1px solid #e7eaf0; border-radius:14px; background:#fff; box-shadow:0 5px 20px rgba(20,30,55,.04); }
+.admin-stats article { display:flex; flex-direction:column; gap:10px; } .admin-stats span { color:#667085; } .admin-stats strong { font-size:30px; }
+.admin-panel-heading { display:flex; align-items:center; justify-content:space-between; gap:15px; margin-bottom:18px; }
+.admin-panel-heading h2 { margin:0 0 6px; } .admin-panel-heading p,.admin-note { color:#667085; }
+.admin-table-wrap { overflow-x:auto; } .admin-table { width:100%; border-collapse:collapse; text-align:left; }
+.admin-table th,.admin-table td { padding:14px 12px; border-bottom:1px solid #edf0f4; white-space:nowrap; vertical-align:middle; }
+.admin-table th { color:#667085; font-size:13px; }
+.admin-status { display:inline-block; padding:5px 10px; border-radius:20px; font-size:12px; font-weight:700; }
+.admin-status.published { background:#e6f7ed; color:#147d43; } .admin-status.draft { background:#fff4e5; color:#9a5b00; }
+.admin-message { color:#667085; } .admin-note { padding:18px 2px; font-size:14px; }
+.admin-vehicle-cell { display:flex; align-items:center; gap:10px; min-width:180px; }
+.admin-vehicle-cell img { width:68px; height:48px; object-fit:cover; border-radius:7px; background:#eef1f5; }
+.admin-row-actions,.admin-pdf-links { display:flex; flex-wrap:wrap; gap:6px; }
+.admin-small-btn { border:0; border-radius:6px; padding:7px 9px; font-size:12px; font-weight:700; cursor:pointer; }
+.admin-small-btn.edit { background:#e8efff; color:#214eb5; } .admin-small-btn.publish { background:#e6f7ed; color:#147d43; }
+.admin-small-btn.delete { background:#feeceb; color:#b42318; }
+.admin-pdf-links a,.public-pdf-actions a { color:#2457c5; font-weight:700; font-size:13px; }
+.admin-modal-backdrop { position:fixed; inset:0; z-index:100000; display:flex; justify-content:center; align-items:center; padding:18px; background:rgba(10,18,35,.72); overflow-y:auto; }
+.admin-form-modal { width:min(100%,900px); max-height:94vh; overflow-y:auto; padding:26px; border-radius:16px; background:#fff; box-shadow:0 20px 70px rgba(0,0,0,.3); }
+.admin-form-heading { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:20px; }
+.admin-form-heading h2 { margin:5px 0; } .admin-icon-close { border:0; background:transparent; font-size:30px; cursor:pointer; }
+.admin-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.admin-form-grid label,.admin-upload-field { display:flex; flex-direction:column; gap:7px; color:#344054; font-size:13px; font-weight:700; }
+.admin-form-grid input,.admin-form-grid select,.admin-upload-field input { width:100%; box-sizing:border-box; padding:11px 12px; border:1px solid #d0d5dd; border-radius:8px; background:#fff; color:#172033; font:inherit; }
+.admin-upload-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:18px; }
+.admin-upload-field { padding:14px; border:1px dashed #b8c3d5; border-radius:10px; }
+.admin-upload-field small { color:#667085; font-weight:400; line-height:1.5; }
+.admin-publish-toggle { display:flex; align-items:center; gap:10px; margin:18px 0; font-weight:700; }
+.admin-publish-toggle input { width:18px; height:18px; }
+.admin-form-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:18px; }
+.admin-form-actions button:disabled { opacity:.6; cursor:wait; }
+.public-pdf-actions { display:flex; gap:18px; margin:15px 0; }
+.public-load-error { max-width:1200px; margin:10px auto; color:#b42318; }
+@media(max-width:700px) {
+  .admin-header { align-items:flex-start; flex-direction:column; } .admin-stats { grid-template-columns:1fr; }
+  .login-modal { padding:28px 22px; } .admin-panel-heading { align-items:flex-start; flex-direction:column; }
+  .admin-form-grid,.admin-upload-row { grid-template-columns:1fr; } .admin-form-modal { padding:20px; }
+}
