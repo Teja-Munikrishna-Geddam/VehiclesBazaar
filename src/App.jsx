@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import BrandLogo from "./components/BrandLogo";
 import "./App.css";
 import "./Admin.css";
 
@@ -243,10 +244,13 @@ function AdminDashboard({ onLogout }) {
   return (
     <main className="admin-page">
       <header className="admin-header">
-        <div>
-          <p className="admin-eyebrow">VEHICLESBAZAAR CONTROL PANEL</p>
-          <h1>Admin Dashboard</h1>
-          <p>Manage vehicle listings, images, documents and publishing.</p>
+        <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+          <BrandLogo showText={false} size={56} />
+          <div>
+            <p className="admin-eyebrow">VEHICLESBAZAAR CONTROL PANEL</p>
+            <h1>Admin Dashboard</h1>
+            <p>Manage vehicle listings, images, documents and publishing.</p>
+          </div>
         </div>
         <div className="admin-header-actions">
           <button className="admin-secondary-btn" onClick={loadVehicles}>Refresh</button>
@@ -402,8 +406,6 @@ function App() {
   ];
 
   const messageDealer = vehicle => {
-    // Accept a 10-digit Indian mobile number or an international number
-    // that already includes its country code. WhatsApp expects digits only.
     let dealerWhatsAppNumber = String(vehicle.dealerWhatsApp || "").replace(/\D/g, "");
 
     if (dealerWhatsAppNumber.length === 10) {
@@ -432,7 +434,10 @@ function App() {
   return (
     <div className="website">
       <nav className="navbar">
-        <div className="logo">Eswara<span> Motors</span></div>
+        <div className="logo" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <BrandLogo showText={false} size={40} />
+          <div>Eshwari<span> Motors</span></div>
+        </div>
         <div className="nav-links">
           <a href="#home">Home</a><a href="#vehicles">Vehicles</a><a href="#categories">Categories</a><a href="#about">About</a>
         </div>
@@ -520,6 +525,9 @@ function App() {
         <div className="login-overlay" onClick={() => !loginLoading && setShowLogin(false)}>
           <div className="login-modal" onClick={e => e.stopPropagation()}>
             <button className="login-close" onClick={() => setShowLogin(false)} aria-label="Close login">×</button>
+            <div style={{ marginBottom: "10px" }}>
+              <BrandLogo showText={false} size={52} />
+            </div>
             <h2>Admin Login</h2><p>Sign in to manage VehiclesBazaar.</p>
             <form onSubmit={handleAdminLogin}>
               <label htmlFor="admin-mobile">Mobile Number</label>
