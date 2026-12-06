@@ -4,7 +4,7 @@ export default function BrandLogo({
   title = "Eshwari",
   highlight = "Motors",
   subtitle = "",
-  size = 42,
+  size = 50,
   showText = true,
 }) {
   return (
@@ -17,7 +17,6 @@ export default function BrandLogo({
         style={{
           width: `${size}px`,
           height: `${size}px`,
-          borderRadius: "50%",
           objectFit: "cover",
           flexShrink: 0,
         }}
