@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
-import BrandLogo from "./components/BrandLogo";
 import "./App.css";
 import "./Admin.css";
+import "./VehicleSlider.css";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
@@ -244,13 +244,10 @@ function AdminDashboard({ onLogout }) {
   return (
     <main className="admin-page">
       <header className="admin-header">
-        <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-          <BrandLogo showText={false} size={56} />
-          <div>
-            <p className="admin-eyebrow">ESHWARI MOTORS CONTROL PANEL</p>
-            <h1>Admin Dashboard</h1>
-            <p>Manage vehicle listings, images, documents and publishing.</p>
-          </div>
+        <div>
+          <p className="admin-eyebrow">VEHICLESBAZAAR CONTROL PANEL</p>
+          <h1>Admin Dashboard</h1>
+          <p>Manage vehicle listings, images, documents and publishing.</p>
         </div>
         <div className="admin-header-actions">
           <button className="admin-secondary-btn" onClick={loadVehicles}>Refresh</button>
@@ -318,6 +315,7 @@ function App() {
   const [category, setCategory] = useState("All");
   const [maxPrice, setMaxPrice] = useState(2000000);
   const [selectedVehicle, setSelectedVehicle] = useState(null);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [publicVehicles, setPublicVehicles] = useState([]);
   const [publicLoadError, setPublicLoadError] = useState("");
 
@@ -341,6 +339,24 @@ function App() {
       setPublicVehicles([]);
     }
   };
+
+  const modalImages = selectedVehicle
+    ? (Array.isArray(selectedVehicle.images) && selectedVehicle.images.length > 0
+        ? selectedVehicle.images
+        : (vehicleImage(selectedVehicle) ? [vehicleImage(selectedVehicle)] : []))
+    : [];
+
+  const nextVehicleImage = () => {
+    setActiveImageIndex(current => modalImages.length ? (current + 1) % modalImages.length : 0);
+  };
+
+  const previousVehicleImage = () => {
+    setActiveImageIndex(current => modalImages.length ? (current - 1 + modalImages.length) % modalImages.length : 0);
+  };
+
+  useEffect(() => {
+    setActiveImageIndex(0);
+  }, [selectedVehicle?._id, selectedVehicle?.id]);
 
   useEffect(() => { loadPublicVehicles(); }, []);
 
@@ -406,6 +422,8 @@ function App() {
   ];
 
   const messageDealer = vehicle => {
+    // Accept a 10-digit Indian mobile number or an international number
+    // that already includes its country code. WhatsApp expects digits only.
     let dealerWhatsAppNumber = String(vehicle.dealerWhatsApp || "").replace(/\D/g, "");
 
     if (dealerWhatsAppNumber.length === 10) {
@@ -434,10 +452,7 @@ function App() {
   return (
     <div className="website">
       <nav className="navbar">
-        <div className="logo" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-          <BrandLogo showText={false} size={40} />
-          <div>Eshwari<span> Motors</span></div>
-        </div>
+        <div className="logo">Eswara<span> Motors</span></div>
         <div className="nav-links">
           <a href="#home">Home</a><a href="#vehicles">Vehicles</a><a href="#categories">Categories</a><a href="#about">About</a>
         </div>
@@ -503,9 +518,27 @@ function App() {
           <div className="vehicle-modal" onClick={e => e.stopPropagation()}>
             <button className="modal-close" onClick={() => setSelectedVehicle(null)} aria-label="Close vehicle details">×</button>
             <div className="modal-image-container">
-              {(selectedVehicle.images?.length ? selectedVehicle.images : [vehicleImage(selectedVehicle)]).map((src, index) => (
-                <img key={index} src={src} alt={`${selectedVehicle.name} ${index + 1}`} className="modal-vehicle-image" />
-              ))}
+              {modalImages.length > 0 ? (
+                <>
+                  <img
+                    src={modalImages[activeImageIndex]}
+                    alt={`${selectedVehicle.name} ${activeImageIndex + 1}`}
+                    className="modal-vehicle-image"
+                  />
+                  {modalImages.length > 1 && (
+                    <>
+                      <span className="image-counter">{activeImageIndex + 1} / {modalImages.length}</span>
+                      <button type="button" className="image-slider-arrow image-slider-prev" onClick={previousVehicleImage} aria-label="Previous image">‹</button>
+                      <button type="button" className="image-slider-arrow image-slider-next" onClick={nextVehicleImage} aria-label="Next image">›</button>
+                      <div className="image-slider-dots">
+                        {modalImages.map((_, index) => (
+                          <button key={index} type="button" className={`image-slider-dot ${index === activeImageIndex ? "active" : ""}`} onClick={() => setActiveImageIndex(index)} aria-label={`Show image ${index + 1}`} />
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </>
+              ) : <div className="no-vehicle-image">No vehicle image available</div>}
             </div>
             <div className="modal-content">
               <h2>{selectedVehicle.name}</h2><h3 className="modal-price">{formatPrice(selectedVehicle.price)}</h3>
@@ -525,10 +558,7 @@ function App() {
         <div className="login-overlay" onClick={() => !loginLoading && setShowLogin(false)}>
           <div className="login-modal" onClick={e => e.stopPropagation()}>
             <button className="login-close" onClick={() => setShowLogin(false)} aria-label="Close login">×</button>
-            <div style={{ marginBottom: "10px" }}>
-              <BrandLogo showText={false} size={52} />
-            </div>
-            <h2>Admin Login</h2><p>Sign in to manage Eshwari Motors.</p>
+            <h2>Admin Login</h2><p>Sign in to manage VehiclesBazaar.</p>
             <form onSubmit={handleAdminLogin}>
               <label htmlFor="admin-mobile">Mobile Number</label>
               <input id="admin-mobile" type="tel" inputMode="numeric" autoComplete="username" placeholder="Enter mobile number" value={mobile} onChange={e => setMobile(e.target.value)} required />
@@ -541,12 +571,8 @@ function App() {
         </div>
       )}
 
-      <section className="about section" id="about"><div className="section-heading"><span>ABOUT US</span><h2>Making Vehicle Buying Simple</h2><p><b>Eshwari Motors</b> helps customers discover affordable vehicles from dealers in one convenient place. Compare options, explore prices and connect directly with dealers.</p>
-      <p>Eshwari Motors, led by Proprietor Dattatray More, is your complete automotive destination in Navi Mumbai offering Cars, Finance, and Insurance — All in One. Whether you are looking for the best choice in quality vehicles, easy and flexible financing options, or safe and secure insurance coverage, we provide an end-to-end solution tailored to your needs</p></div></section>
-      <footer className="footer"><h2>Eshwari<span> Motors</span></h2><p style={{ marginBottom: "10px" }}>Find your perfect ride without breaking your budget.</p>
-      <p>Visit us at S.S. 3, Shop No. 50, 2nd Floor, Opposite Railway Colony, </p>
-        <p>Sector 2, Next to Abbott Hotel, Vashi, Navi Mumbai - 400703.</p>
-          <p> Or call +91 9664333442 to connect directly with us.</p>
+      <section className="about section" id="about"><div className="section-heading"><span>ABOUT US</span><h2>Making Vehicle Buying Simple</h2><p><b>Vehicles Bazaar</b> helps customers discover affordable vehicles from dealers in one convenient place. Compare options, explore prices and connect directly with dealers.</p></div></section>
+      <footer className="footer"><h2>Vehicles<span> Bazaar</span></h2><p>Find your perfect ride without breaking your budget.</p>
         <div className="footer-links"><a href="#home">Home</a><a href="#vehicles">Vehicles</a><a href="#categories">Categories</a><a href="#about">About Us</a></div>
         <p className="copyright">© 2026 Teja Munikrishna Geddam. All Rights Reserved.</p>
       </footer>
