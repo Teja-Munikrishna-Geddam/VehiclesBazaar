@@ -8,7 +8,6 @@ const { MongoStore } = require("connect-mongo");
 const bcrypt = require("bcryptjs");
 
 const Admin = require("./models/Admin");
-
 const adminRoutes = require("./routes/adminRoutes");
 const vehicleRoutes = require("./routes/vehicleRoutes");
 
@@ -23,7 +22,6 @@ const PORT = process.env.PORT || 5000;
 const requiredEnv = [
   "MONGO_URI",
   "SESSION_SECRET",
-  "FRONTEND_URL",
   "ADMIN_MOBILE",
   "ADMIN_PASSWORD",
   "CLOUDINARY_CLOUD_NAME",
@@ -39,10 +37,12 @@ for (const key of requiredEnv) {
 }
 
 // ==========================================
-// RENDER CONFIGURATION
+// ENVIRONMENT CONFIGURATION
 // ==========================================
 
-if (process.env.NODE_ENV === "production") {
+const isProduction = process.env.NODE_ENV === "production";
+
+if (isProduction) {
   app.set("trust proxy", 1);
 }
 
@@ -50,26 +50,69 @@ if (process.env.NODE_ENV === "production") {
 // CORS CONFIGURATION
 // ==========================================
 
-// Supports multiple frontend origins separated by commas.
-const allowedOrigins = process.env.FRONTEND_URL
+const defaultOrigins = [
+  "https://teja-munikrishna-geddam.github.io",
+  "http://localhost:5173",
+  "http://localhost:3000"
+];
+
+const environmentOrigins = (process.env.FRONTEND_URL || "")
   .split(",")
-  .map((origin) => origin.trim().replace(/\/$/, ""));
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
 
-app.use(
-  cors({
-    origin: function (origin, callback) {
-      // Allow requests without an Origin header, such as health checks.
-      if (!origin || allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
+const allowedOrigins = [
+  ...new Set([
+    ...defaultOrigins,
+    ...environmentOrigins
+  ])
+];
 
-      return callback(
-        new Error(`CORS blocked for origin: ${origin}`)
-      );
-    },
-    credentials: true
-  })
-);
+console.log("=================================");
+console.log("Allowed CORS origins:");
+allowedOrigins.forEach((origin) => console.log(origin));
+console.log("=================================");
+
+const corsOptions = {
+  origin: function (origin, callback) {
+
+    // Allow requests without Origin header.
+    if (!origin) {
+      return callback(null, true);
+    }
+
+    const normalizedOrigin = origin.trim().replace(/\/+$/, "");
+
+    if (allowedOrigins.includes(normalizedOrigin)) {
+      return callback(null, true);
+    }
+
+    console.error("CORS BLOCKED:", origin);
+
+    return callback(new Error("CORS blocked for origin: " + origin));
+  },
+
+  credentials: true,
+
+  methods: [
+    "GET",
+    "POST",
+    "PUT",
+    "PATCH",
+    "DELETE",
+    "OPTIONS"
+  ],
+
+  allowedHeaders: [
+    "Content-Type",
+    "Authorization"
+  ],
+
+  optionsSuccessStatus: 204
+};
+
+// CORS must be before session and API routes.
+app.use(cors(corsOptions));
 
 // ==========================================
 // BODY PARSING
@@ -86,8 +129,11 @@ app.use(express.urlencoded({ extended: true }));
 app.use(
   session({
     name: "connect.sid",
+
     secret: process.env.SESSION_SECRET,
+
     resave: false,
+
     saveUninitialized: false,
 
     store: MongoStore.create({
@@ -97,9 +143,8 @@ app.use(
 
     cookie: {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite:
-        process.env.NODE_ENV === "production" ? "none" : "lax",
+      secure: isProduction,
+      sameSite: isProduction ? "none" : "lax",
       maxAge: 24 * 60 * 60 * 1000
     }
   })
@@ -154,19 +199,19 @@ app.use((err, req, res, next) => {
 
 async function startServer() {
   try {
+
     await mongoose.connect(process.env.MONGO_URI);
 
     console.log("MongoDB Connected Successfully");
 
-    // ======================================
     // CREATE INITIAL ADMIN IF NOT EXISTS
-    // ======================================
 
     const existingAdmin = await Admin.findOne({
       mobile: process.env.ADMIN_MOBILE
     });
 
     if (!existingAdmin) {
+
       const hashedPassword = await bcrypt.hash(
         process.env.ADMIN_PASSWORD,
         12
@@ -178,22 +223,27 @@ async function startServer() {
       });
 
       console.log("Initial admin created successfully");
+
     } else {
+
       console.log("Admin account already exists");
+
     }
 
-    // ======================================
-    // START EXPRESS SERVER
-    // ======================================
+    // START SERVER
 
     app.listen(PORT, "0.0.0.0", () => {
-      console.log(`VehiclesBazaar server running on port ${PORT}`);
+      console.log(
+        `VehiclesBazaar server running on port ${PORT}`
+      );
     });
 
   } catch (error) {
+
     console.error("Server startup failed:", error);
 
     process.exit(1);
+
   }
 }
 
