@@ -4,7 +4,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 const session = require("express-session");
-const MongoStore = require("connect-mongo");
+const { MongoStore } = require("connect-mongo");
 const bcrypt = require("bcryptjs");
 
 const Admin = require("./models/Admin");
@@ -86,11 +86,8 @@ app.use(express.urlencoded({ extended: true }));
 app.use(
   session({
     name: "connect.sid",
-
     secret: process.env.SESSION_SECRET,
-
     resave: false,
-
     saveUninitialized: false,
 
     store: MongoStore.create({
@@ -100,12 +97,9 @@ app.use(
 
     cookie: {
       httpOnly: true,
-
       secure: process.env.NODE_ENV === "production",
-
       sameSite:
         process.env.NODE_ENV === "production" ? "none" : "lax",
-
       maxAge: 24 * 60 * 60 * 1000
     }
   })

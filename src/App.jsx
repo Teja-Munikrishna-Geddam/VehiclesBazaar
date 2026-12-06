@@ -541,8 +541,12 @@ function App() {
         </div>
       )}
 
-      <section className="about section" id="about"><div className="section-heading"><span>ABOUT US</span><h2>Making Vehicle Buying Simple</h2><p><b>Eshwari Motors</b> helps customers discover affordable vehicles from dealers in one convenient place. Compare options, explore prices and connect directly with dealers.</p></div></section>
-      <footer className="footer"><h2>Eshwari<span> Motors</span></h2><p>Find your perfect ride without breaking your budget.</p>
+      <section className="about section" id="about"><div className="section-heading"><span>ABOUT US</span><h2>Making Vehicle Buying Simple</h2><p><b>Eshwari Motors</b> helps customers discover affordable vehicles from dealers in one convenient place. Compare options, explore prices and connect directly with dealers.</p>
+      <p>Eshwari Motors, led by Proprietor Dattatray More, is your complete automotive destination in Navi Mumbai offering Cars, Finance, and Insurance — All in One. Whether you are looking for the best choice in quality vehicles, easy and flexible financing options, or safe and secure insurance coverage, we provide an end-to-end solution tailored to your needs</p></div></section>
+      <footer className="footer"><h2>Eshwari<span> Motors</span></h2><p style={{ marginBottom: "10px" }}>Find your perfect ride without breaking your budget.</p>
+      <p>Visit us at S.S. 3, Shop No. 50, 2nd Floor, Opposite Railway Colony, </p>
+        <p>Sector 2, Next to Abbott Hotel, Vashi, Navi Mumbai - 400703.</p>
+          <p> Or call +91 9664333442 to connect directly with us.</p>
         <div className="footer-links"><a href="#home">Home</a><a href="#vehicles">Vehicles</a><a href="#categories">Categories</a><a href="#about">About Us</a></div>
         <p className="copyright">© 2026 Teja Munikrishna Geddam. All Rights Reserved.</p>
       </footer>
