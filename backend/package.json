@@ -1,15 +1,19 @@
 {
-  "name": "backend",
+  "name": "vehiclesbazaar-backend",
   "version": "1.0.0",
-  "description": "",
+  "description": "VehiclesBazaar Node.js Backend API",
   "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node server.js",
     "dev": "nodemon server.js"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "vehiclesbazaar",
+    "vehicle-marketplace",
+    "express",
+    "mongodb"
+  ],
+  "author": "Teja",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
