@@ -342,8 +342,8 @@ function App() {
 
   const modalImages = selectedVehicle
     ? (Array.isArray(selectedVehicle.images) && selectedVehicle.images.length > 0
-        ? selectedVehicle.images
-        : (vehicleImage(selectedVehicle) ? [vehicleImage(selectedVehicle)] : []))
+      ? selectedVehicle.images
+      : (vehicleImage(selectedVehicle) ? [vehicleImage(selectedVehicle)] : []))
     : [];
 
   const nextVehicleImage = () => {
@@ -466,6 +466,9 @@ function App() {
           <span className="hero-tag">YOUR TRUSTED VEHICLE MARKETPLACE</span>
           <h1>Find Your Dream Vehicle <span>At The Right Price.</span></h1>
           <p>Discover affordable cars, bikes and scooters from trusted dealers near you.</p>
+          <p>Trusted Car Dealer & Finance Partner in Navi Mumbai 🚗
+            Buy & Sell New & Used Cars | Commercial Vehicles (T Permit) | Car Loans | Insurance Services
+            📍 Vashi | 📞 Call Now for Best Deals</p>
           <div className="search-box">
             <input type="text" placeholder="Search brand, model or location..." value={search} onChange={e => setSearch(e.target.value)} />
             <button onClick={() => document.getElementById("vehicles")?.scrollIntoView({ behavior: "smooth" })}>Search Vehicles</button>
@@ -571,9 +574,13 @@ function App() {
         </div>
       )}
 
-      <section className="about section" id="about"><div className="section-heading"><span>ABOUT US</span><h2>Making Vehicle Buying Simple</h2><p><b>Vehicles Bazaar</b> helps customers discover affordable vehicles from dealers in one convenient place. Compare options, explore prices and connect directly with dealers.</p></div></section>
-      <footer className="footer"><h2>Vehicles<span> Bazaar</span></h2><p>Find your perfect ride without breaking your budget.</p>
-        <div className="footer-links"><a href="#home">Home</a><a href="#vehicles">Vehicles</a><a href="#categories">Categories</a><a href="#about">About Us</a></div>
+      <section className="about section" id="about"><div className="section-heading"><span>ABOUT US</span><h2>Making Vehicle Buying Simple</h2><p><b>Vehicles Bazaar</b> helps customers discover affordable vehicles from dealers in one convenient place. Compare options, explore prices and connect directly with dealers.</p>
+        <p>Eshwari Motors, led by Proprietor Dattatray More, is your complete automotive destination in Navi Mumbai offering Cars, Finance, and Insurance — All in One. Whether you are looking for the best choice in quality vehicles, easy and flexible financing options, or safe and secure insurance coverage, we provide an end-to-end solution tailored to your needs.</p>
+      </div></section>
+      <footer className="footer"><h2>Eshwari<span> Motors</span></h2><p>Find your perfect ride without breaking your budget.</p>
+        <p>Visit us at S.S. 3, Shop No. 50, 2nd Floor, Opposite Railway Colony, Sector 2, Next to Abbott Hotel, Vashi, Navi Mumbai - 400703, or call +91 9664333442 to connect directly with us.</p>
+        <div className="footer-links"><a href="https://www.instagram.com/eshwarimotors?utm_source=ig_web_button_share_sheet&evlk=ZDNlZDc0MzIxNw==">Instagram</a><a href="https://www.facebook.com/p/Eshwari-Motors-61588697512771">Facebook</a><a href="https://wa.me/919664333442" target="_blank" rel="noopener noreferrer">Whatsapp</a></div>
+
         <p className="copyright">© 2026 Teja Munikrishna Geddam. All Rights Reserved.</p>
       </footer>
     </div>

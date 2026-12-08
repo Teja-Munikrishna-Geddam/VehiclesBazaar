@@ -202,7 +202,7 @@ a {
 }
 
 .section-heading h2 {
-  font-size: 35px;
+  font-size: 2rem;
   margin: 15px 0;
   color: #172033;
 }
@@ -210,6 +210,7 @@ a {
 .section-heading p {
   color: #64748b;
   line-height: 1.8;
+  font-size: 1.25rem;
 }
 
 /* CATEGORY */
@@ -939,4 +940,21 @@ a {
     right: 8px;
   }
 
+}
+
+.hero-center-image {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 24px auto;
+  width: 100%;
+  max-width: 760px;
+}
+
+.hero-center-image img {
+  width: 100%;
+  max-height: 360px;
+  object-fit: cover;
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
 }
