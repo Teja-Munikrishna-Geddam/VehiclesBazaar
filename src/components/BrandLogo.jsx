@@ -5,10 +5,11 @@ export default function BrandLogo({
   highlight = "Motors",
   subtitle = "",
   size = 50,
-  showText = true,
+  fontSize = "1.75rem",
+  showText = false,
 }) {
   return (
-    <div style={{ display: "inline-flex", alignItems: "center", gap: "10px" }}>
+    <div style={{ display: "inline-flex", alignItems: "left", gap: "10px" }}>
       <img
         src={logo}
         alt={`${title} ${highlight}`.trim()}
@@ -17,7 +18,6 @@ export default function BrandLogo({
         style={{
           width: `${size}px`,
           height: `${size}px`,
-          objectFit: "cover",
           flexShrink: 0,
         }}
       />

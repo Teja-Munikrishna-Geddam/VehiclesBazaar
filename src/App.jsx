@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import "./App.css";
 import "./Admin.css";
 import "./VehicleSlider.css";
+import BrandLogo from "./components/BrandLogo";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
@@ -78,7 +79,7 @@ function formatPrice(price) {
 }
 
 function vehicleImage(vehicle) {
-  return vehicle.images?.[0] || vehicle.image || "https://placehold.co/800x500?text=Vehicle";
+  return vehicle.images?.[0] || vehicle.image || "vehiclesBazaar/src/assets/HeroContainer.jpeg";
 }
 
 function VehicleForm({ initialVehicle, onClose, onSaved }) {
@@ -244,6 +245,10 @@ function AdminDashboard({ onLogout }) {
   return (
     <main className="admin-page">
       <header className="admin-header">
+        <div className="navbar-brand">
+          <BrandLogo />
+          <div className="logo">Eshwari<span> Motors</span></div>
+        </div>
         <div>
           <p className="admin-eyebrow">VEHICLESBAZAAR CONTROL PANEL</p>
           <h1>Admin Dashboard</h1>
@@ -452,7 +457,10 @@ function App() {
   return (
     <div className="website">
       <nav className="navbar">
-        <div className="logo">Eshwari<span> Motors</span></div>
+        <div className="navbar-brand">
+          <BrandLogo />
+          <div className="logo">Eshwari<span> Motors</span></div>
+        </div>
         <div className="nav-links">
           <a href="#home">Home</a><a href="#vehicles">Vehicles</a><a href="#categories">Categories</a><a href="#about">About</a>
         </div>
@@ -561,6 +569,7 @@ function App() {
         <div className="login-overlay" onClick={() => !loginLoading && setShowLogin(false)}>
           <div className="login-modal" onClick={e => e.stopPropagation()}>
             <button className="login-close" onClick={() => setShowLogin(false)} aria-label="Close login">×</button>
+            <BrandLogo/>
             <h2>Admin Login</h2><p>Sign in to manage VehiclesBazaar.</p>
             <form onSubmit={handleAdminLogin}>
               <label htmlFor="admin-mobile">Mobile Number</label>

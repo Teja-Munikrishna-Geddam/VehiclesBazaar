@@ -41,10 +41,17 @@ a {
   box-shadow: 0 2px 15px rgba(0, 0, 0, 0.05);
 }
 
+.navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .logo {
   font-size: 28px;
   font-weight: 800;
   color: #172033;
+  line-height: 1;
 }
 
 .logo span,
