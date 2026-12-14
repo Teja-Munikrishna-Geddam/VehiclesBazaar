@@ -79,7 +79,7 @@ function formatPrice(price) {
 }
 
 function vehicleImage(vehicle) {
-  return vehicle.images?.[0] || vehicle.image || "vehiclesBazaar/src/assets/HeroContainer.jpeg";
+  return vehicle.images?.[0] || vehicle.image || "/src/assets/HeroContainer.jpeg";
 }
 
 function VehicleForm({ initialVehicle, onClose, onSaved }) {
@@ -246,8 +246,7 @@ function AdminDashboard({ onLogout }) {
     <main className="admin-page">
       <header className="admin-header">
         <div className="navbar-brand">
-          <BrandLogo />
-          <div className="logo">Eshwari<span> Motors</span></div>
+          <BrandLogo title="Eshwari" highlight="Motors" showText={true} size={64} fontSize="1.65rem" />
         </div>
         <div>
           <p className="admin-eyebrow">ESHWARI MOTORS CONTROL PANEL</p>
@@ -427,8 +426,6 @@ function App() {
   ];
 
   const messageDealer = vehicle => {
-    // Accept a 10-digit Indian mobile number or an international number
-    // that already includes its country code. WhatsApp expects digits only.
     let dealerWhatsAppNumber = String(vehicle.dealerWhatsApp || "").replace(/\D/g, "");
 
     if (dealerWhatsAppNumber.length === 10) {

@@ -51,6 +51,8 @@ if (isProduction) {
 // ==========================================
 
 const defaultOrigins = [
+  "https://eshwarimotors.com",
+  "https://www.eshwarimotors.com",
   "https://teja-munikrishna-geddam.github.io",
   "http://localhost:5173",
   "http://localhost:3000"
@@ -75,8 +77,6 @@ console.log("=================================");
 
 const corsOptions = {
   origin: function (origin, callback) {
-
-    // Allow requests without Origin header.
     if (!origin) {
       return callback(null, true);
     }
@@ -111,8 +111,54 @@ const corsOptions = {
   optionsSuccessStatus: 204
 };
 
-// CORS must be before session and API routes.
 app.use(cors(corsOptions));
+
+// ==========================================
+// ADMIN IP ALLOWLIST MIDDLEWARE
+// ==========================================
+
+const allowedAdminIps = (process.env.ALLOWED_ADMIN_IPS || "")
+  .split(",")
+  .map((ip) => ip.trim().replace(/^::ffff:/, ""))
+  .filter(Boolean);
+
+function requireAllowedAdminIp(req, res, next) {
+  if (allowedAdminIps.length === 0) {
+    return next();
+  }
+
+  const forwardedIp = String(req.headers["x-forwarded-for"] || "")
+    .split(",")[0]
+    .trim()
+    .replace(/^::ffff:/, "");
+
+  const requestIp = String(req.ip || req.socket?.remoteAddress || "")
+    .trim()
+    .replace(/^::ffff:/, "");
+
+  const clientIp = isProduction ? (forwardedIp || requestIp) : (requestIp || forwardedIp);
+
+  if (!allowedAdminIps.includes(clientIp)) {
+    return res.status(403).json({
+      success: false,
+      message: "Admin access is restricted to authorized IP addresses."
+    });
+  }
+
+  return next();
+}
+
+function requireAdminWriteIp(req, res, next) {
+  if (
+    req.method === "GET" &&
+    req.path !== "/admin" &&
+    !req.path.endsWith("/pdf")
+  ) {
+    return next();
+  }
+
+  return requireAllowedAdminIp(req, res, next);
+}
 
 // ==========================================
 // BODY PARSING
@@ -129,18 +175,13 @@ app.use(express.urlencoded({ extended: true }));
 app.use(
   session({
     name: "connect.sid",
-
     secret: process.env.SESSION_SECRET,
-
     resave: false,
-
     saveUninitialized: false,
-
     store: MongoStore.create({
       mongoUrl: process.env.MONGO_URI,
       collectionName: "sessions"
     }),
-
     cookie: {
       httpOnly: true,
       secure: isProduction,
@@ -169,9 +210,9 @@ app.get("/", (req, res) => {
 // API ROUTES
 // ==========================================
 
-app.use("/api/admin", adminRoutes);
+app.use("/api/admin", requireAllowedAdminIp, adminRoutes);
 
-app.use("/api/vehicles", vehicleRoutes);
+app.use("/api/vehicles", requireAdminWriteIp, vehicleRoutes);
 
 // ==========================================
 // ERROR HANDLER
@@ -199,19 +240,15 @@ app.use((err, req, res, next) => {
 
 async function startServer() {
   try {
-
     await mongoose.connect(process.env.MONGO_URI);
 
     console.log("MongoDB Connected Successfully");
-
-    // CREATE INITIAL ADMIN IF NOT EXISTS
 
     const existingAdmin = await Admin.findOne({
       mobile: process.env.ADMIN_MOBILE
     });
 
     if (!existingAdmin) {
-
       const hashedPassword = await bcrypt.hash(
         process.env.ADMIN_PASSWORD,
         12
@@ -223,27 +260,18 @@ async function startServer() {
       });
 
       console.log("Initial admin created successfully");
-
     } else {
-
       console.log("Admin account already exists");
-
     }
-
-    // START SERVER
 
     app.listen(PORT, "0.0.0.0", () => {
       console.log(
         `VehiclesBazaar server running on port ${PORT}`
       );
     });
-
   } catch (error) {
-
     console.error("Server startup failed:", error);
-
     process.exit(1);
-
   }
 }
 
