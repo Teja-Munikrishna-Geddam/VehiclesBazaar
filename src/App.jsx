@@ -250,7 +250,7 @@ function AdminDashboard({ onLogout }) {
           <div className="logo">Eshwari<span> Motors</span></div>
         </div>
         <div>
-          <p className="admin-eyebrow">VEHICLESBAZAAR CONTROL PANEL</p>
+          <p className="admin-eyebrow">ESHWARI MOTORS CONTROL PANEL</p>
           <h1>Admin Dashboard</h1>
           <p>Manage vehicle listings, images, documents and publishing.</p>
         </div>
@@ -570,7 +570,7 @@ function App() {
           <div className="login-modal" onClick={e => e.stopPropagation()}>
             <button className="login-close" onClick={() => setShowLogin(false)} aria-label="Close login">×</button>
             <BrandLogo/>
-            <h2>Admin Login</h2><p>Sign in to manage VehiclesBazaar.</p>
+            <h2>Admin Login</h2><p>Sign in to manage Vehicles.</p>
             <form onSubmit={handleAdminLogin}>
               <label htmlFor="admin-mobile">Mobile Number</label>
               <input id="admin-mobile" type="tel" inputMode="numeric" autoComplete="username" placeholder="Enter mobile number" value={mobile} onChange={e => setMobile(e.target.value)} required />
@@ -583,7 +583,7 @@ function App() {
         </div>
       )}
 
-      <section className="about section" id="about"><div className="section-heading"><span>ABOUT US</span><h2>Making Vehicle Buying Simple</h2><p><b>Vehicles Bazaar</b> helps customers discover affordable vehicles from dealers in one convenient place. Compare options, explore prices and connect directly with dealers.</p>
+      <section className="about section" id="about"><div className="section-heading"><span>ABOUT US</span><h2>Making Vehicle Buying Simple</h2><p><b>Eshwari Motors</b> helps customers discover affordable vehicles from dealers in one convenient place. Compare options, explore prices and connect directly with dealers.</p>
         <p>Eshwari Motors, led by Proprietor Dattatray More, is your complete automotive destination in Navi Mumbai offering Cars, Finance, and Insurance — All in One. Whether you are looking for the best choice in quality vehicles, easy and flexible financing options, or safe and secure insurance coverage, we provide an end-to-end solution tailored to your needs.</p>
       </div></section>
       <footer className="footer"><h2>Eshwari<span> Motors</span></h2><p>Find your perfect ride without breaking your budget.</p>
