@@ -100,6 +100,7 @@ function getVehicleUpdates(body) {
 // PUBLIC: only published vehicles are returned. PDF URLs and IDs are excluded.
 router.get("/", async (req, res) => {
   try {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
     const vehicles = await Vehicle.find({ published: true })
       .select("-pdfUrl -pdfPublicId -pdfFileName")
       .sort({ createdAt: -1 });

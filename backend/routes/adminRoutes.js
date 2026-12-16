@@ -43,7 +43,6 @@ router.post("/login", async (req, res) => {
       success: true,
       message: "Login successful"
     });
-
   } catch (error) {
     console.error("Admin Login Error:", error);
 
@@ -53,14 +52,12 @@ router.post("/login", async (req, res) => {
   }
 });
 
-
 // CHECK LOGIN
 router.get("/me", auth, (req, res) => {
   res.json({
     loggedIn: true
   });
 });
-
 
 // CHANGE PASSWORD
 router.put("/change-password", auth, async (req, res) => {
@@ -106,7 +103,6 @@ router.put("/change-password", auth, async (req, res) => {
       success: true,
       message: "Password changed successfully"
     });
-
   } catch (error) {
     console.error("Change Password Error:", error);
 
@@ -115,7 +111,6 @@ router.put("/change-password", auth, async (req, res) => {
     });
   }
 });
-
 
 // ADMIN LOGOUT
 router.post("/logout", (req, res) => {

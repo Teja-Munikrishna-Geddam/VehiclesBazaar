@@ -10,6 +10,7 @@ const bcrypt = require("bcryptjs");
 const Admin = require("./models/Admin");
 const adminRoutes = require("./routes/adminRoutes");
 const vehicleRoutes = require("./routes/vehicleRoutes");
+const happyCustomerRoutes = require("./routes/happyCustomerRoutes");
 
 const app = express();
 
@@ -51,8 +52,6 @@ if (isProduction) {
 // ==========================================
 
 const defaultOrigins = [
-  "https://eshwarimotors.com",
-  "https://www.eshwarimotors.com",
   "https://teja-munikrishna-geddam.github.io",
   "http://localhost:5173",
   "http://localhost:3000"
@@ -160,6 +159,14 @@ function requireAdminWriteIp(req, res, next) {
   return requireAllowedAdminIp(req, res, next);
 }
 
+function requireHappyCustomerWriteIp(req, res, next) {
+  if (req.method === "GET") {
+    return next();
+  }
+
+  return requireAllowedAdminIp(req, res, next);
+}
+
 // ==========================================
 // BODY PARSING
 // ==========================================
@@ -213,6 +220,8 @@ app.get("/", (req, res) => {
 app.use("/api/admin", requireAllowedAdminIp, adminRoutes);
 
 app.use("/api/vehicles", requireAdminWriteIp, vehicleRoutes);
+
+app.use("/api/happy-customers", requireHappyCustomerWriteIp, happyCustomerRoutes);
 
 // ==========================================
 // ERROR HANDLER
