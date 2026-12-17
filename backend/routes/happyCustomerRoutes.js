@@ -1,4 +1,5 @@
 const express = require("express");
+const mongoose = require("mongoose");
 const multer = require("multer");
 const cloudinary = require("cloudinary").v2;
 const { Readable } = require("stream");
@@ -45,6 +46,7 @@ router.get("/", async (req, res) => {
   }
 });
 
+// ADMIN: add one or more happy customer photos.
 router.post("/", auth, upload.array("images", 10), async (req, res) => {
   try {
     const files = req.files || [];
@@ -81,8 +83,13 @@ router.post("/", auth, upload.array("images", 10), async (req, res) => {
   }
 });
 
+// ADMIN: delete a happy customer photo by ID.
 router.delete("/:id", auth, async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ message: "Invalid happy customer ID." });
+    }
+
     const customer = await HappyCustomer.findByIdAndDelete(req.params.id);
     if (!customer) {
       return res.status(404).json({ message: "Happy customer record not found." });

@@ -139,12 +139,23 @@ function vehicleImage(vehicle) {
   return vehicle.images?.[0] || vehicle.image || "vehiclesBazaar/src/assets/HeroContainer.jpeg";
 }
 
+function normalizeHappyCustomers(list) {
+  return (Array.isArray(list) ? list : [])
+    .map((item, idx) => ({
+      id: String(item._id || item.id || `hc-item-${idx}`),
+      caption: item.caption || item.title || "Happy Customer",
+      image: item.image || item.imageUrl || item.url || "",
+      fromApi: Boolean(item._id)
+    }))
+    .filter(item => item.image);
+}
+
 function readStoredHappyCustomers() {
   try {
     const raw = localStorage.getItem(HAPPY_CUSTOMERS_STORAGE_KEY);
-    if (!raw) return defaultHappyCustomers;
+    if (raw === null) return defaultHappyCustomers;
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : defaultHappyCustomers;
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
     return defaultHappyCustomers;
   }
@@ -315,21 +326,13 @@ function AdminDashboard({ onLogout, onDataChange }) {
       });
       if (!response.ok) return;
       const data = await response.json().catch(() => []);
-      const list = Array.isArray(data) ? data : data.customers || data.items || [];
-      if (list.length > 0) {
-        const normalized = list.map((item, idx) => ({
-          id: item._id || item.id || `hc-api-${idx}`,
-          caption: item.caption || item.title || "Happy Customer",
-          image: item.image || item.imageUrl || item.url || ""
-        })).filter(item => item.image);
-        if (normalized.length > 0) {
-          setHappyCustomers(normalized);
-          writeStoredHappyCustomers(normalized);
-        }
-      }
+      const rawList = Array.isArray(data) ? data : data.customers || data.items || [];
+      const normalized = normalizeHappyCustomers(rawList);
+      setHappyCustomers(normalized);
+      writeStoredHappyCustomers(normalized);
       if (syncPublic) await notifyPublicSync();
     } catch {
-      // Fallback to localStorage/default items
+      setHappyCustomers(readStoredHappyCustomers());
     }
   }, [notifyPublicSync]);
 
@@ -370,7 +373,8 @@ function AdminDashboard({ onLogout, onDataChange }) {
         const newEntries = dataUrls.map((url, idx) => ({
           id: `hc-${Date.now()}-${idx}`,
           caption: hcCaption.trim() || "Happy Customer",
-          image: url
+          image: url,
+          fromApi: false
         }));
         const updated = [...newEntries, ...happyCustomers];
         setHappyCustomers(updated);
@@ -389,18 +393,31 @@ function AdminDashboard({ onLogout, onDataChange }) {
   };
 
   const removeHappyCustomer = async item => {
+    setHcStatus("");
     try {
-      await fetch(`${API_URL}/api/happy-customers/${item.id}`, {
-        method: "DELETE",
-        credentials: "include"
-      });
-    } catch {
-      // Ignore if backend route is not yet enabled
+      if (item.fromApi || /^[a-f\d]{24}$/i.test(item.id)) {
+        const response = await fetch(`${API_URL}/api/happy-customers/${item.id}`, {
+          method: "DELETE",
+          credentials: "include"
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok && response.status !== 404) {
+          throw new Error(data.message || "Could not delete happy customer photo.");
+        }
+        await loadHappyCustomers(true);
+        setHcStatus("Happy customer photo removed.");
+        return;
+      }
+    } catch (err) {
+      setHcStatus(err.message || "Could not remove photo from server.");
+      return;
     }
+
     const updated = happyCustomers.filter(entry => entry.id !== item.id);
     setHappyCustomers(updated);
     writeStoredHappyCustomers(updated);
     await notifyPublicSync();
+    setHcStatus("Happy customer photo removed.");
   };
 
   const deleteVehicle = async vehicle => {
@@ -675,21 +692,10 @@ function App() {
       const response = await fetch(`${API_URL}/api/happy-customers`, { cache: "no-store" });
       if (!response.ok) return;
       const data = await response.json().catch(() => []);
-      const list = Array.isArray(data) ? data : data.customers || data.items || [];
-      if (list.length > 0) {
-        const normalized = list.map((item, idx) => ({
-          id: item._id || item.id || `hc-pub-${idx}`,
-          caption: item.caption || item.title || "Happy Customer",
-          image: item.image || item.imageUrl || item.url || ""
-        })).filter(item => item.image);
-        if (normalized.length > 0) {
-          setHappyCustomers(normalized);
-          writeStoredHappyCustomers(normalized);
-        }
-      } else {
-        const stored = readStoredHappyCustomers();
-        setHappyCustomers(stored);
-      }
+      const rawList = Array.isArray(data) ? data : data.customers || data.items || [];
+      const normalized = normalizeHappyCustomers(rawList);
+      setHappyCustomers(normalized);
+      writeStoredHappyCustomers(normalized);
     } catch {
       setHappyCustomers(readStoredHappyCustomers());
     }
@@ -879,7 +885,7 @@ function App() {
     );
   }
 
-  const activeHappyCustomer = happyCustomers[hcSlideIndex] || defaultHappyCustomers[0];
+  const activeHappyCustomer = happyCustomers[hcSlideIndex] || null;
   const visiblePartners = [0, 1, 2].map(offset =>
     insurancePartners[(partnerSlideIndex + offset) % insurancePartners.length]
   );
@@ -894,6 +900,9 @@ function App() {
         <div className="nav-links">
           <a href="#home">Home</a>
           <a href="#vehicles">Vehicles</a>
+          <a href="#categories">Categories</a>
+          <a href="#happy-customers">Happy Customers</a>
+          <a href="#insurance-partners">Insurance Partners</a>
           <a href="#faqs">FAQs</a>
           <a href="#about">About</a>
         </div>
@@ -912,6 +921,19 @@ function App() {
             <button onClick={() => document.getElementById("vehicles")?.scrollIntoView({ behavior: "smooth" })}>Search Cars</button>
           </div>
           <div className="hero-stats"><div><h3>500+</h3><p>Cars</p></div><div><h3>100+</h3><p>Dealers</p></div><div><h3>1000+</h3><p>Happy Customers</p></div></div>
+        </div>
+      </section>
+
+      <section className="categories section" id="categories">
+        <div className="section-heading"><span>EXPLORE CARS</span><h2>Browse By Category</h2><p>Choose the car option that matches your needs.</p></div>
+        <div className="category-grid">
+          {categories.map(item => (
+            <div className={`category-card ${category === item.name ? "active" : ""}`} key={item.name}
+              onClick={() => setCategory(item.name)} role="button" tabIndex={0}
+              onKeyDown={e => e.key === "Enter" && setCategory(item.name)}>
+              <div className="category-icon">{item.icon}</div><h3>{item.name}</h3><p>Explore Cars</p>
+            </div>
+          ))}
         </div>
       </section>
 
@@ -949,54 +971,61 @@ function App() {
           <p>Moments from car deliveries, loan approvals, and happy families across Navi Mumbai.</p>
         </div>
 
-        <div className="hc-slider-card">
-          <div className="hc-slider-stage">
-            <img
-              src={activeHappyCustomer.image}
-              alt={activeHappyCustomer.caption || "Happy Customer"}
-              className="hc-slider-image"
-            />
-            {happyCustomers.length > 1 && (
-              <>
-                <span className="image-counter">
-                  {hcSlideIndex + 1} / {happyCustomers.length}
-                </span>
-                <button
-                  type="button"
-                  className="image-slider-arrow image-slider-prev"
-                  onClick={prevHappyCustomer}
-                  aria-label="Previous happy customer photo"
-                >
-                  ‹
-                </button>
-                <button
-                  type="button"
-                  className="image-slider-arrow image-slider-next"
-                  onClick={nextHappyCustomer}
-                  aria-label="Next happy customer photo"
-                >
-                  ›
-                </button>
-                <div className="image-slider-dots">
-                  {happyCustomers.map((item, index) => (
-                    <button
-                      key={item.id || index}
-                      type="button"
-                      className={`image-slider-dot ${index === hcSlideIndex ? "active" : ""}`}
-                      onClick={() => setHcSlideIndex(index)}
-                      aria-label={`Show happy customer photo ${index + 1}`}
-                    />
-                  ))}
-                </div>
-              </>
+        {activeHappyCustomer ? (
+          <div className="hc-slider-card">
+            <div className="hc-slider-stage">
+              <img
+                src={activeHappyCustomer.image}
+                alt={activeHappyCustomer.caption || "Happy Customer"}
+                className="hc-slider-image"
+              />
+              {happyCustomers.length > 1 && (
+                <>
+                  <span className="image-counter">
+                    {hcSlideIndex + 1} / {happyCustomers.length}
+                  </span>
+                  <button
+                    type="button"
+                    className="image-slider-arrow image-slider-prev"
+                    onClick={prevHappyCustomer}
+                    aria-label="Previous happy customer photo"
+                  >
+                    ‹
+                  </button>
+                  <button
+                    type="button"
+                    className="image-slider-arrow image-slider-next"
+                    onClick={nextHappyCustomer}
+                    aria-label="Next happy customer photo"
+                  >
+                    ›
+                  </button>
+                  <div className="image-slider-dots">
+                    {happyCustomers.map((item, index) => (
+                      <button
+                        key={item.id || index}
+                        type="button"
+                        className={`image-slider-dot ${index === hcSlideIndex ? "active" : ""}`}
+                        onClick={() => setHcSlideIndex(index)}
+                        aria-label={`Show happy customer photo ${index + 1}`}
+                      />
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+            {activeHappyCustomer.caption && (
+              <div className="hc-slider-caption">
+                <p>{activeHappyCustomer.caption}</p>
+              </div>
             )}
           </div>
-          {activeHappyCustomer.caption && (
-            <div className="hc-slider-caption">
-              <p>{activeHappyCustomer.caption}</p>
-            </div>
-          )}
-        </div>
+        ) : (
+          <div className="no-results">
+            <h3>No customer delivery photos right now</h3>
+            <p>New happy customer moments will appear here as they are published.</p>
+          </div>
+        )}
       </section>
 
       {/* OUR INSURANCE PARTNERS SLIDER */}
