@@ -3,6 +3,7 @@ import "./App.css";
 import "./Admin.css";
 import "./VehicleSlider.css";
 import BrandLogo from "./components/BrandLogo";
+import heroImg from "./assets/HeroImg.png";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 const HAPPY_CUSTOMERS_STORAGE_KEY = "eshwari_happy_customers_v1";
@@ -28,17 +29,20 @@ const defaultHappyCustomers = [
   {
     id: "hc-1",
     caption: "Happy Customer Delivery — Navi Mumbai",
-    image: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=900"
+    image: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=900",
+    fromApi: false
   },
   {
     id: "hc-2",
     caption: "Car Finance & Handover — Vashi",
-    image: "https://images.unsplash.com/photo-1560958089-b8a1929cea89?w=900"
+    image: "https://images.unsplash.com/photo-1560958089-b8a1929cea89?w=900",
+    fromApi: false
   },
   {
     id: "hc-3",
     caption: "Commercial & Family Vehicle Delivery",
-    image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900"
+    image: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900",
+    fromApi: false
   }
 ];
 
@@ -107,9 +111,26 @@ const faqItems = [
 ];
 
 const emptyVehicle = {
-  type: "Cars", name: "", model: "", year: new Date().getFullYear(), price: "",
-  kilometers: "", owner: "", colour: "", transmission: "", fuel: "", location: "",
-  dealer: "", dealerWhatsApp: "", registrationNo: "", fitness: "", permit: "", tax: "", published: false
+  type: "Cars",
+  name: "",
+  model: "",
+  year: new Date().getFullYear(),
+  price: "",
+  kilometers: "",
+  owner: "",
+  colour: "",
+  transmission: "",
+  fuel: "",
+  location: "",
+  dealer: "",
+  dealerWhatsApp: "",
+  registrationNo: "",
+  fitness: "",
+  permit: "",
+  tax: "",
+  puc: "",
+  insurance: "",
+  published: false
 };
 
 const fieldList = [
@@ -128,7 +149,9 @@ const fieldList = [
   ["registrationNo", "Registration number", "text"],
   ["fitness", "Fitness validity", "text"],
   ["permit", "Permit validity", "text"],
-  ["tax", "Tax validity", "text"]
+  ["tax", "Tax validity", "text"],
+  ["puc", "PUC validity", "text"],
+  ["insurance", "Insurance validity", "text"]
 ];
 
 function formatPrice(price) {
@@ -136,7 +159,7 @@ function formatPrice(price) {
 }
 
 function vehicleImage(vehicle) {
-  return vehicle.images?.[0] || vehicle.image || "vehiclesBazaar/src/assets/HeroContainer.jpeg";
+  return vehicle.images?.[0] || vehicle.image || heroImg;
 }
 
 function normalizeHappyCustomers(list) {
@@ -223,7 +246,10 @@ function VehicleForm({ initialVehicle, onClose, onSaved }) {
   };
 
   return (
-    <div className="admin-modal-backdrop" onMouseDown={event => event.target === event.currentTarget && !saving && onClose()}>
+    <div
+      className="admin-modal-backdrop"
+      onMouseDown={event => event.target === event.currentTarget && !saving && onClose()}
+    >
       <section className="admin-form-modal">
         <div className="admin-form-heading">
           <div>
@@ -254,24 +280,45 @@ function VehicleForm({ initialVehicle, onClose, onSaved }) {
 
           <div className="admin-upload-row">
             <label className="admin-upload-field">Vehicle images (up to 10)
-              <input type="file" accept="image/*" multiple onChange={e => setImageFiles(Array.from(e.target.files || []).slice(0, 10))} />
-              <small>{imageFiles.length ? `${imageFiles.length} image(s) selected. Uploading new images replaces the current gallery.` : "Choose one or more images. Leave empty to keep existing images."}</small>
+              <input
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={e => setImageFiles(Array.from(e.target.files || []).slice(0, 10))}
+              />
+              <small>
+                {imageFiles.length
+                  ? `${imageFiles.length} image(s) selected. Uploading new images replaces the current gallery.`
+                  : "Choose one or more images. Leave empty to keep existing images."}
+              </small>
             </label>
             <label className="admin-upload-field">Vehicle PDF document
-              <input type="file" accept="application/pdf,.pdf" onChange={e => setPdfFile(e.target.files?.[0] || null)} />
+              <input
+                type="file"
+                accept="application/pdf,.pdf"
+                onChange={e => setPdfFile(e.target.files?.[0] || null)}
+              />
               <small>{pdfFile ? pdfFile.name : "Optional. PDF only, maximum 15 MB."}</small>
-              {initialVehicle?.pdfUrl && <a href={adminPdfUrl(initialVehicle._id)} target="_blank" rel="noreferrer">View current PDF</a>}
+              {initialVehicle?.pdfUrl && (
+                <a href={adminPdfUrl(initialVehicle._id)} target="_blank" rel="noreferrer">View current PDF</a>
+              )}
             </label>
           </div>
 
           <label className="admin-publish-toggle">
-            <input type="checkbox" checked={Boolean(form.published)} onChange={e => update("published", e.target.checked)} />
+            <input
+              type="checkbox"
+              checked={Boolean(form.published)}
+              onChange={e => update("published", e.target.checked)}
+            />
             Publish this vehicle on the public website
           </label>
           {error && <p className="admin-error" role="alert">{error}</p>}
           <div className="admin-form-actions">
             <button type="button" className="admin-secondary-btn" onClick={onClose} disabled={saving}>Cancel</button>
-            <button type="submit" className="admin-primary-btn" disabled={saving}>{saving ? "Saving..." : initialVehicle ? "Save Changes" : "Add Vehicle"}</button>
+            <button type="submit" className="admin-primary-btn" disabled={saving}>
+              {saving ? "Saving..." : initialVehicle ? "Save Changes" : "Add Vehicle"}
+            </button>
           </div>
         </form>
       </section>
@@ -286,7 +333,6 @@ function AdminDashboard({ onLogout, onDataChange }) {
   const [editingVehicle, setEditingVehicle] = useState(null);
   const [showForm, setShowForm] = useState(false);
 
-  // Happy Customers admin state
   const [happyCustomers, setHappyCustomers] = useState(() => readStoredHappyCustomers());
   const [hcCaption, setHcCaption] = useState("");
   const [hcFiles, setHcFiles] = useState([]);
@@ -424,7 +470,8 @@ function AdminDashboard({ onLogout, onDataChange }) {
     if (!window.confirm(`Delete "${vehicle.name}" permanently?`)) return;
     try {
       const response = await fetch(`${API_URL}/api/vehicles/${vehicle._id}`, {
-        method: "DELETE", credentials: "include"
+        method: "DELETE",
+        credentials: "include"
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.message || "Delete failed.");
@@ -439,7 +486,9 @@ function AdminDashboard({ onLogout, onDataChange }) {
       const body = new FormData();
       body.append("published", String(!vehicle.published));
       const response = await fetch(`${API_URL}/api/vehicles/${vehicle._id}`, {
-        method: "PUT", credentials: "include", body
+        method: "PUT",
+        credentials: "include",
+        body
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.message || "Could not update publishing status.");
@@ -452,7 +501,9 @@ function AdminDashboard({ onLogout, onDataChange }) {
   const handleLogout = async () => {
     try {
       await fetch(`${API_URL}/api/admin/logout`, { method: "POST", credentials: "include" });
-    } finally { onLogout(); }
+    } finally {
+      onLogout();
+    }
   };
 
   return (
@@ -467,7 +518,12 @@ function AdminDashboard({ onLogout, onDataChange }) {
           <p>Manage vehicle listings, images, documents, happy customers and publishing.</p>
         </div>
         <div className="admin-header-actions">
-          <button className="admin-secondary-btn" onClick={() => { loadVehicles(true); loadHappyCustomers(true); }}>Refresh</button>
+          <button
+            className="admin-secondary-btn"
+            onClick={() => { loadVehicles(true); loadHappyCustomers(true); }}
+          >
+            Refresh
+          </button>
           <button className="admin-logout-btn" onClick={handleLogout}>Logout</button>
         </div>
       </header>
@@ -482,17 +538,23 @@ function AdminDashboard({ onLogout, onDataChange }) {
       <section className="admin-panel">
         <div className="admin-panel-heading">
           <div><h2>Vehicle Listings</h2><p>Add, edit, publish, unpublish or remove vehicles.</p></div>
-          <button className="admin-primary-btn" onClick={() => { setEditingVehicle(null); setShowForm(true); }}>＋ Add Vehicle</button>
+          <button className="admin-primary-btn" onClick={() => { setEditingVehicle(null); setShowForm(true); }}>
+            ＋ Add Vehicle
+          </button>
         </div>
 
         {loading && <p className="admin-message">Loading vehicle listings...</p>}
         {error && <p className="admin-error">{error}</p>}
-        {!loading && !error && vehicles.length === 0 && <p className="admin-message">No vehicle listings yet. Select “Add Vehicle” to create your first listing.</p>}
+        {!loading && !error && vehicles.length === 0 && (
+          <p className="admin-message">No vehicle listings yet. Select “Add Vehicle” to create your first listing.</p>
+        )}
 
         {!loading && vehicles.length > 0 && (
           <div className="admin-table-wrap">
             <table className="admin-table">
-              <thead><tr><th>Vehicle</th><th>Category</th><th>Price</th><th>Location</th><th>Status</th><th>PDF</th><th>Actions</th></tr></thead>
+              <thead>
+                <tr><th>Vehicle</th><th>Category</th><th>Price</th><th>Location</th><th>Status</th><th>PDF</th><th>Actions</th></tr>
+              </thead>
               <tbody>
                 {vehicles.map(vehicle => (
                   <tr key={vehicle._id}>
@@ -505,13 +567,33 @@ function AdminDashboard({ onLogout, onDataChange }) {
                     <td>{vehicle.type || "-"}</td>
                     <td>{formatPrice(vehicle.price)}</td>
                     <td>{vehicle.location || "-"}</td>
-                    <td><span className={vehicle.published ? "admin-status published" : "admin-status draft"}>{vehicle.published ? "Published" : "Draft"}</span></td>
-                    <td>{vehicle.pdfUrl ? <div className="admin-pdf-links"><a href={adminPdfUrl(vehicle._id)} target="_blank" rel="noreferrer">View</a><a href={adminPdfUrl(vehicle._id, true)}>Download</a></div> : "—"}</td>
+                    <td>
+                      <span className={vehicle.published ? "admin-status published" : "admin-status draft"}>
+                        {vehicle.published ? "Published" : "Draft"}
+                      </span>
+                    </td>
+                    <td>
+                      {vehicle.pdfUrl ? (
+                        <div className="admin-pdf-links">
+                          <a href={adminPdfUrl(vehicle._id)} target="_blank" rel="noreferrer">View</a>
+                          <a href={adminPdfUrl(vehicle._id, true)}>Download</a>
+                        </div>
+                      ) : "—"}
+                    </td>
                     <td>
                       <div className="admin-row-actions">
-                        <button className="admin-small-btn edit" onClick={() => { setEditingVehicle(vehicle); setShowForm(true); }}>Edit</button>
-                        <button className="admin-small-btn publish" onClick={() => togglePublish(vehicle)}>{vehicle.published ? "Unpublish" : "Publish"}</button>
-                        <button className="admin-small-btn delete" onClick={() => deleteVehicle(vehicle)}>Delete</button>
+                        <button
+                          className="admin-small-btn edit"
+                          onClick={() => { setEditingVehicle(vehicle); setShowForm(true); }}
+                        >
+                          Edit
+                        </button>
+                        <button className="admin-small-btn publish" onClick={() => togglePublish(vehicle)}>
+                          {vehicle.published ? "Unpublish" : "Publish"}
+                        </button>
+                        <button className="admin-small-btn delete" onClick={() => deleteVehicle(vehicle)}>
+                          Delete
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -657,14 +739,9 @@ function App() {
   const [publicVehicles, setPublicVehicles] = useState([]);
   const [publicLoadError, setPublicLoadError] = useState("");
 
-  // Happy customers slider state
   const [happyCustomers, setHappyCustomers] = useState(() => readStoredHappyCustomers());
   const [hcSlideIndex, setHcSlideIndex] = useState(0);
-
-  // Insurance partners slider state
   const [partnerSlideIndex, setPartnerSlideIndex] = useState(0);
-
-  // FAQ accordion state
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
 
   const [isAdminRoute, setIsAdminRoute] = useState(() => isAdminPortalHash());
@@ -804,7 +881,9 @@ function App() {
       setPassword("");
     } catch (err) {
       setLoginError(err.message || "Unable to connect to the server.");
-    } finally { setLoginLoading(false); }
+    } finally {
+      setLoginLoading(false);
+    }
   };
 
   const handleReturnToWebsite = () => {
@@ -823,8 +902,8 @@ function App() {
   };
 
   const categories = [
-    { name: "All", icon: "🚘" },
-    { name: "Cars", icon: "🚗" }
+    { name: "All", label: "All Cars", icon: "🚘" },
+    { name: "Cars", label: "Cars", icon: "🚗" }
   ];
 
   const filteredVehicles = useMemo(() => publicVehicles.filter(vehicle => {
@@ -833,14 +912,24 @@ function App() {
     const dealer = vehicle.dealer || "";
     const vehicleCategory = vehicle.type || vehicle.category;
     const matchesSearch = `${name} ${location} ${dealer}`.toLowerCase().includes(search.toLowerCase());
-    return matchesSearch && (category === "All" || vehicleCategory === category) && Number(vehicle.price || 0) <= maxPrice;
+    const matchesCategory = category === "All" || vehicleCategory === category;
+    return matchesSearch && matchesCategory && Number(vehicle.price || 0) <= maxPrice;
   }), [publicVehicles, search, category, maxPrice]);
 
   const getSpecifications = vehicle => [
-    ["Year", vehicle.year], ["Model", vehicle.model], ["Kilometers", vehicle.kilometers],
-    ["Owner", vehicle.owner], ["Colour", vehicle.colour], ["Transmission", vehicle.transmission],
-    ["Fuel", vehicle.fuel], ["Registration No", vehicle.registrationNo],
-    ["Fitness", vehicle.fitness], ["Permit", vehicle.permit], ["Tax", vehicle.tax]
+    ["Year", vehicle.year],
+    ["Model", vehicle.model],
+    ["Kilometers", vehicle.kilometers],
+    ["Owner", vehicle.owner],
+    ["Colour", vehicle.colour],
+    ["Transmission", vehicle.transmission],
+    ["Fuel", vehicle.fuel],
+    ["Registration No", vehicle.registrationNo],
+    ["Fitness", vehicle.fitness],
+    ["Permit", vehicle.permit],
+    ["Tax", vehicle.tax],
+    ["PUC Validity", vehicle.puc],
+    ["Insurance Validity", vehicle.insurance]
   ];
 
   const messageDealer = vehicle => {
@@ -900,7 +989,6 @@ function App() {
         <div className="nav-links">
           <a href="#home">Home</a>
           <a href="#vehicles">Vehicles</a>
-          <a href="#categories">Categories</a>
           <a href="#happy-customers">Happy Customers</a>
           <a href="#insurance-partners">Insurance Partners</a>
           <a href="#faqs">FAQs</a>
@@ -908,62 +996,98 @@ function App() {
         </div>
       </nav>
 
-      <section className="hero" id="home">
+      <section
+        className="hero"
+        id="home"
+        style={{ "--hero-img": `url(${heroImg})` }}
+      >
         <div className="hero-content">
           <span className="hero-tag">YOUR TRUSTED VEHICLE MARKETPLACE</span>
-          <h1>Find Your Dream Car <span>At The Right Price.</span></h1>
-          <p>Discover affordable cars from trusted dealers near you.</p>
-          <p>Trusted Car Dealer & Finance Partner in Navi Mumbai 🚗
-            Buy & Sell New & Used Cars | Commercial Vehicles (T Permit) | Car Loans | Insurance Services
-            📍 Vashi | 📞 Call Now for Best Deals</p>
-          <div className="search-box">
-            <input type="text" placeholder="Search brand, model or location..." value={search} onChange={e => setSearch(e.target.value)} />
-            <button onClick={() => document.getElementById("vehicles")?.scrollIntoView({ behavior: "smooth" })}>Search Cars</button>
-          </div>
-          <div className="hero-stats"><div><h3>500+</h3><p>Cars</p></div><div><h3>100+</h3><p>Dealers</p></div><div><h3>1000+</h3><p>Happy Customers</p></div></div>
+          <h1>
+            Find Your Dream Car <span>At The Right Price.</span>
+          </h1>
         </div>
       </section>
 
-      <section className="categories section" id="categories">
-        <div className="section-heading"><span>EXPLORE CARS</span><h2>Browse By Category</h2><p>Choose the car option that matches your needs.</p></div>
-        <div className="category-grid">
-          {categories.map(item => (
-            <div className={`category-card ${category === item.name ? "active" : ""}`} key={item.name}
-              onClick={() => setCategory(item.name)} role="button" tabIndex={0}
-              onKeyDown={e => e.key === "Enter" && setCategory(item.name)}>
-              <div className="category-icon">{item.icon}</div><h3>{item.name}</h3><p>Explore Cars</p>
-            </div>
-          ))}
+      <section className="hero-subbar" aria-label="Vehicle search and highlights">
+        <div className="hero-subbar-inner">
+          <div className="hero-subbar-copy">
+            <p>Discover affordable cars from trusted dealers near you.</p>
+            <p>
+              Trusted Car Dealer &amp; Finance Partner in Navi Mumbai 🚗 Buy &amp; Sell New &amp; Used Cars | Commercial Vehicles (T Permit) | Car Loans | Insurance Services 📍 Vashi | 📞 Call Now for Best Deals
+            </p>
+          </div>
+          <div className="search-box">
+            <input
+              type="text"
+              placeholder="Search brand, model or location..."
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+            />
+            <button onClick={() => document.getElementById("vehicles")?.scrollIntoView({ behavior: "smooth" })}>
+              Search Cars
+            </button>
+          </div>
+          <div className="hero-stats">
+            <div><h3>1200+</h3><p>Cars Delivered</p></div>
+            <div><h3>4000+</h3><p>Insurance Policies Issued</p></div>
+            <div><h3>3000+</h3><p>Happy Customers</p></div>
+          </div>
         </div>
       </section>
 
       <section className="vehicles section" id="vehicles">
-        <div className="section-heading"><span>OUR COLLECTION</span><h2>Featured Cars</h2><p>Find quality cars at affordable prices.</p></div>
+        <div className="section-heading">
+          <span>OUR COLLECTION</span>
+          <h2>Featured Cars</h2>
+          <p>Find quality cars at affordable prices.</p>
+        </div>
         <div className="filter-bar">
-          <div><label>Vehicle Category</label><select value={category} onChange={e => setCategory(e.target.value)}>
-            <option value="All">All Cars</option><option value="Cars">Cars</option>
-          </select></div>
-          <div><label>Maximum Budget</label><select value={maxPrice} onChange={e => setMaxPrice(Number(e.target.value))}>
-            <option value="2000000">All Budgets</option><option value="100000">Below ₹1 Lakh</option><option value="300000">Below ₹3 Lakh</option><option value="500000">Below ₹5 Lakh</option><option value="1000000">Below ₹10 Lakh</option>
-          </select></div>
+          <div>
+            <label>Maximum Budget</label>
+            <select value={maxPrice} onChange={e => setMaxPrice(Number(e.target.value))}>
+              <option value="2000000">All Budgets</option>
+              <option value="100000">Below ₹1 Lakh</option>
+              <option value="300000">Below ₹3 Lakh</option>
+              <option value="500000">Below ₹5 Lakh</option>
+              <option value="1000000">Below ₹10 Lakh</option>
+              <option value="2000000">Below ₹20 Lakh</option>
+            </select>
+          </div>
         </div>
 
         {publicLoadError && <p className="public-load-error">Vehicle service: {publicLoadError}</p>}
         <div className="vehicle-grid">
           {filteredVehicles.length ? filteredVehicles.map(vehicle => (
             <div className="vehicle-card" key={vehicle._id || vehicle.id}>
-              <div className="vehicle-image"><img src={vehicleImage(vehicle)} alt={vehicle.name} /><span className="vehicle-badge">{vehicle.type === "Cars" ? "Car" : vehicle.type || "Car"}</span></div>
+              <div className="vehicle-image">
+                <img src={vehicleImage(vehicle)} alt={vehicle.name} />
+                <span className="vehicle-badge">
+                  {vehicle.type === "Cars" ? "Car" : vehicle.type || "Car"}
+                </span>
+              </div>
               <div className="vehicle-details">
-                <div className="vehicle-year">{vehicle.year} MODEL</div><h3>{vehicle.name}</h3><h2>{formatPrice(vehicle.price)}</h2>
-                <div className="vehicle-info"><span>📍 {vehicle.location || "Location not specified"}</span><span>🏢 {vehicle.dealer || "Dealer not specified"}</span></div>
-                <button className="details-btn" onClick={() => setSelectedVehicle(vehicle)}>View Details →</button>
+                <div className="vehicle-year">{vehicle.year} MODEL</div>
+                <h3>{vehicle.name}</h3>
+                <h2>{formatPrice(vehicle.price)}</h2>
+                <div className="vehicle-info">
+                  <span>📍 {vehicle.location || "Location not specified"}</span>
+                  <span>🏢 {vehicle.dealer || "Dealer not specified"}</span>
+                </div>
+                <button className="details-btn" onClick={() => setSelectedVehicle(vehicle)}>
+                  View Details →
+                </button>
               </div>
             </div>
-          )) : <div className="no-results"><h3>No published cars found!</h3><p>Published listings added by the admin will appear here.</p></div>}
+          )) : (
+            <div className="no-results">
+              <h3>No published cars found!</h3>
+              <p>Published listings added by the admin will appear here.</p>
+            </div>
+          )}
         </div>
       </section>
 
-      {/* OUR HAPPY CUSTOMERS SLIDER */}
       <section className="happy-customers-section section" id="happy-customers">
         <div className="section-heading">
           <span>CUSTOMER STORIES</span>
@@ -1028,7 +1152,6 @@ function App() {
         )}
       </section>
 
-      {/* OUR INSURANCE PARTNERS SLIDER */}
       <section className="insurance-partners-section section" id="insurance-partners">
         <div className="section-heading">
           <span>TRUSTED COVERAGE</span>
@@ -1071,7 +1194,6 @@ function App() {
         </div>
       </section>
 
-      {/* FAQS SECTION */}
       <section className="faq-section section" id="faqs">
         <div className="section-heading">
           <span>FREQUENTLY ASKED QUESTIONS</span>
@@ -1123,35 +1245,71 @@ function App() {
                       <button type="button" className="image-slider-arrow image-slider-next" onClick={nextVehicleImage} aria-label="Next image">›</button>
                       <div className="image-slider-dots">
                         {modalImages.map((_, index) => (
-                          <button key={index} type="button" className={`image-slider-dot ${index === activeImageIndex ? "active" : ""}`} onClick={() => setActiveImageIndex(index)} aria-label={`Show image ${index + 1}`} />
+                          <button
+                            key={index}
+                            type="button"
+                            className={`image-slider-dot ${index === activeImageIndex ? "active" : ""}`}
+                            onClick={() => setActiveImageIndex(index)}
+                            aria-label={`Show image ${index + 1}`}
+                          />
                         ))}
                       </div>
                     </>
                   )}
                 </>
-              ) : <div className="no-vehicle-image">No vehicle image available</div>}
+              ) : (
+                <div className="no-vehicle-image">No vehicle image available</div>
+              )}
             </div>
             <div className="modal-content">
-              <h2>{selectedVehicle.name}</h2><h3 className="modal-price">{formatPrice(selectedVehicle.price)}</h3>
+              <h2>{selectedVehicle.name}</h2>
+              <h3 className="modal-price">{formatPrice(selectedVehicle.price)}</h3>
               <div className="modal-description">
-                {getSpecifications(selectedVehicle).map(([label, value]) => <p key={label}>{label} - {value || "Not specified"}</p>)}
+                {getSpecifications(selectedVehicle).map(([label, value]) => (
+                  <p key={label}>{label} - {value || "Not specified"}</p>
+                ))}
                 <p>Price = {formatPrice(selectedVehicle.price)}</p>
               </div>
-              <div className="modal-dealer-info"><h3>Dealer Information</h3><p>Dealer - {selectedVehicle.dealer || "Not specified"}</p><p>Location - {selectedVehicle.location || "Not specified"}</p></div>
-              <button className="message-dealer-btn" onClick={() => messageDealer(selectedVehicle)}>Message Dealer</button>
-              <button className="close-details-btn" onClick={() => setSelectedVehicle(null)}>Close Details</button>
+              <div className="modal-dealer-info">
+                <h3>Dealer Information</h3>
+                <p>Dealer - {selectedVehicle.dealer || "Not specified"}</p>
+                <p>Location - {selectedVehicle.location || "Not specified"}</p>
+              </div>
+              <button className="message-dealer-btn" onClick={() => messageDealer(selectedVehicle)}>
+                Message Dealer
+              </button>
+              <button className="close-details-btn" onClick={() => setSelectedVehicle(null)}>
+                Close Details
+              </button>
             </div>
           </div>
         </div>
       )}
 
-      <section className="about section" id="about"><div className="section-heading"><span>ABOUT US</span><h2>Making Car Buying Simple</h2><p><b>Eshwari Motors</b> helps customers discover affordable cars from dealers in one convenient place. Compare options, explore prices and connect directly with dealers.</p>
-        <p>Eshwari Motors, led by Proprietor Dattatray More, is your complete automotive destination in Navi Mumbai offering Cars, Finance, and Insurance — All in One. Whether you are looking for the best choice in quality cars, easy and flexible financing options, or safe and secure insurance coverage, we provide an end-to-end solution tailored to your needs.</p>
-      </div></section>
-      <footer className="footer"><h2>Eshwari<span> Motors</span></h2><p>Find your perfect car without breaking your budget.</p>
-        <p>Visit us at S.S. 3, Shop No. 50, 2nd Floor, Opposite Railway Colony, Sector 2, Next to Abbott Hotel, Vashi, Navi Mumbai - 400703, or call +91 9664333442 to connect directly with us.</p>
-        <div className="footer-links"><a href="https://www.instagram.com/eshwarimotors?utm_source=ig_web_button_share_sheet&evlk=ZDNlZDc0MzIxNw==">Instagram</a><a href="https://www.facebook.com/p/Eshwari-Motors-61588697512771">Facebook</a><a href="https://wa.me/919664333442" target="_blank" rel="noopener noreferrer">Whatsapp</a></div>
+      <section className="about section" id="about">
+        <div className="section-heading">
+          <span>ABOUT US</span>
+          <h2>Making Car Buying Simple</h2>
+          <p>
+            <b>Eshwari Motors</b> helps customers discover affordable cars from dealers in one convenient place. Compare options, explore prices and connect directly with dealers.
+          </p>
+          <p>
+            Eshwari Motors, led by Proprietor Dattatray More, is your complete automotive destination in Navi Mumbai offering Cars, Finance, and Insurance — All in One. Whether you are looking for the best choice in quality cars, easy and flexible financing options, or safe and secure insurance coverage, we provide an end-to-end solution tailored to your needs.
+          </p>
+        </div>
+      </section>
 
+      <footer className="footer">
+        <h2>Eshwari<span> Motors</span></h2>
+        <p>Find your perfect car without breaking your budget.</p>
+        <p>
+          Visit us at S.S. 3, Shop No. 50, 2nd Floor, Opposite Railway Colony, Sector 2, Next to Abbott Hotel, Vashi, Navi Mumbai - 400703, or call +91 9664333442 to connect directly with us.
+        </p>
+        <div className="footer-links">
+          <a href="https://www.instagram.com/eshwarimotors?utm_source=ig_web_button_share_sheet&evlk=ZDNlZDc0MzIxNw==">Instagram</a>
+          <a href="https://www.facebook.com/p/Eshwari-Motors-61588697512771">Facebook</a>
+          <a href="https://wa.me/919664333442" target="_blank" rel="noopener noreferrer">Whatsapp</a>
+        </div>
         <p className="copyright">© 2026 Teja Munikrishna Geddam. All Rights Reserved.</p>
       </footer>
     </div>
