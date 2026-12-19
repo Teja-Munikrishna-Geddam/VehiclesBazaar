@@ -13,7 +13,6 @@ const vehicleRoutes = require("./routes/vehicleRoutes");
 const happyCustomerRoutes = require("./routes/happyCustomerRoutes");
 
 const app = express();
-
 const PORT = process.env.PORT || 5000;
 
 // ==========================================
@@ -43,31 +42,33 @@ for (const key of requiredEnv) {
 
 const isProduction = process.env.NODE_ENV === "production";
 
-if (isProduction) {
-  app.set("trust proxy", 1);
-}
+// Always safe behind Render/Railway/Nginx TLS proxies
+app.set("trust proxy", 1);
 
 // ==========================================
 // CORS CONFIGURATION
 // ==========================================
 
 const defaultOrigins = [
+  "https://www.eshwarimotors.com",
+  "https://eshwarimotors.com",
   "https://teja-munikrishna-geddam.github.io",
   "http://localhost:5173",
   "http://localhost:3000"
 ];
 
-const environmentOrigins = (process.env.FRONTEND_URL || "")
-  .split(",")
-  .map((origin) => origin.trim().replace(/\/+$/, ""))
-  .filter(Boolean);
+// Support both FRONTEND_URL and FRONTEND so a typo in env won't lock you out
+const rawFrontendEnv = [
+  process.env.FRONTEND_URL || "",
+  process.env.FRONTEND || ""
+].join(",");
 
-const allowedOrigins = [
-  ...new Set([
-    ...defaultOrigins,
-    ...environmentOrigins
-  ])
-];
+const environmentOrigins = rawFrontendEnv
+  .split(",")
+  .map((entry) => entry.trim().replace(/\/+$/, ""))
+  .filter((entry) => entry && !entry.includes("#")); // strip any accidental hash URLs
+
+const allowedOrigins = [...new Set([...defaultOrigins, ...environmentOrigins])];
 
 console.log("=================================");
 console.log("Allowed CORS origins:");
@@ -75,7 +76,7 @@ allowedOrigins.forEach((origin) => console.log(origin));
 console.log("=================================");
 
 const corsOptions = {
-  origin: function (origin, callback) {
+  origin(origin, callback) {
     if (!origin) {
       return callback(null, true);
     }
@@ -87,30 +88,16 @@ const corsOptions = {
     }
 
     console.error("CORS BLOCKED:", origin);
-
     return callback(new Error("CORS blocked for origin: " + origin));
   },
-
   credentials: true,
-
-  methods: [
-    "GET",
-    "POST",
-    "PUT",
-    "PATCH",
-    "DELETE",
-    "OPTIONS"
-  ],
-
-  allowedHeaders: [
-    "Content-Type",
-    "Authorization"
-  ],
-
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
   optionsSuccessStatus: 204
 };
 
 app.use(cors(corsOptions));
+app.options(/.*/, cors(corsOptions));
 
 // ==========================================
 // ADMIN IP ALLOWLIST MIDDLEWARE
@@ -121,23 +108,37 @@ const allowedAdminIps = (process.env.ALLOWED_ADMIN_IPS || "")
   .map((ip) => ip.trim().replace(/^::ffff:/, ""))
   .filter(Boolean);
 
-function requireAllowedAdminIp(req, res, next) {
-  if (allowedAdminIps.length === 0) {
-    return next();
-  }
+// Set DISABLE_ADMIN_IP_CHECK=true temporarily if dynamic ISP IPs block login
+const disableAdminIpCheck = process.env.DISABLE_ADMIN_IP_CHECK === "true";
 
-  const forwardedIp = String(req.headers["x-forwarded-for"] || "")
-    .split(",")[0]
-    .trim()
-    .replace(/^::ffff:/, "");
+function getClientIp(req) {
+  const forwardedChain = String(req.headers["x-forwarded-for"] || "")
+    .split(",")
+    .map((ip) => ip.trim().replace(/^::ffff:/, ""))
+    .filter(Boolean);
 
   const requestIp = String(req.ip || req.socket?.remoteAddress || "")
     .trim()
     .replace(/^::ffff:/, "");
 
-  const clientIp = isProduction ? (forwardedIp || requestIp) : (requestIp || forwardedIp);
+  return { forwardedChain, requestIp };
+}
 
-  if (!allowedAdminIps.includes(clientIp)) {
+function requireAllowedAdminIp(req, res, next) {
+  if (disableAdminIpCheck || allowedAdminIps.length === 0) {
+    return next();
+  }
+
+  const { forwardedChain, requestIp } = getClientIp(req);
+  const candidateIps = [...forwardedChain, requestIp].filter(Boolean);
+  const isAllowed = candidateIps.some((ip) => allowedAdminIps.includes(ip));
+
+  if (!isAllowed) {
+    console.warn("Admin IP blocked:", {
+      path: req.originalUrl,
+      candidateIps,
+      allowedAdminIps
+    });
     return res.status(403).json({
       success: false,
       message: "Admin access is restricted to authorized IP addresses."
@@ -172,7 +173,6 @@ function requireHappyCustomerWriteIp(req, res, next) {
 // ==========================================
 
 app.use(express.json());
-
 app.use(express.urlencoded({ extended: true }));
 
 // ==========================================
@@ -185,6 +185,7 @@ app.use(
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
+    proxy: true,
     store: MongoStore.create({
       mongoUrl: process.env.MONGO_URI,
       collectionName: "sessions"
@@ -205,11 +206,8 @@ app.use(
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
-    message: "VehiclesBazaar API is running",
-    database:
-      mongoose.connection.readyState === 1
-        ? "Connected"
-        : "Disconnected"
+    message: "Eshwari Motors API is running",
+    database: mongoose.connection.readyState === 1 ? "Connected" : "Disconnected"
   });
 });
 
@@ -218,9 +216,7 @@ app.get("/", (req, res) => {
 // ==========================================
 
 app.use("/api/admin", requireAllowedAdminIp, adminRoutes);
-
 app.use("/api/vehicles", requireAdminWriteIp, vehicleRoutes);
-
 app.use("/api/happy-customers", requireHappyCustomerWriteIp, happyCustomerRoutes);
 
 // ==========================================
@@ -250,7 +246,6 @@ app.use((err, req, res, next) => {
 async function startServer() {
   try {
     await mongoose.connect(process.env.MONGO_URI);
-
     console.log("MongoDB Connected Successfully");
 
     const existingAdmin = await Admin.findOne({
@@ -258,25 +253,18 @@ async function startServer() {
     });
 
     if (!existingAdmin) {
-      const hashedPassword = await bcrypt.hash(
-        process.env.ADMIN_PASSWORD,
-        12
-      );
-
+      const hashedPassword = await bcrypt.hash(process.env.ADMIN_PASSWORD, 12);
       await Admin.create({
         mobile: process.env.ADMIN_MOBILE,
         password: hashedPassword
       });
-
       console.log("Initial admin created successfully");
     } else {
       console.log("Admin account already exists");
     }
 
     app.listen(PORT, "0.0.0.0", () => {
-      console.log(
-        `VehiclesBazaar server running on port ${PORT}`
-      );
+      console.log(`Eshwari Motors server running on port ${PORT}`);
     });
   } catch (error) {
     console.error("Server startup failed:", error);
