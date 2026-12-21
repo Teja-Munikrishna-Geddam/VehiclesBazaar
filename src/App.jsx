@@ -1307,7 +1307,7 @@ function App() {
         </p>
         <div className="footer-links">
           <a href="https://www.instagram.com/eshwarimotors?utm_source=ig_web_button_share_sheet&evlk=ZDNlZDc0MzIxNw==">Instagram</a>
-          <a href="https://www.facebook.com/p/Eshwari-Motors-61588697512771">Facebook</a>
+          <a href="https://www.facebook.com/people/Dattatray-More/100002107894030/">Facebook</a>
           <a href="https://wa.me/919664333442" target="_blank" rel="noopener noreferrer">Whatsapp</a>
         </div>
         <p className="copyright">© 2026 Teja Munikrishna Geddam. All Rights Reserved.</p>
